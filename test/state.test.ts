@@ -62,9 +62,14 @@ describe("$inc", () => {
     expect((result as ReturnType<typeof base>).character.hp.current).toBe(15);
   });
 
-  it("initialises a missing key to the delta (MongoDB semantics)", () => {
-    const result = applyPatch(base(), { character: { kills: { $inc: 1 } } });
-    expect((result as any).character.kills).toBe(1);
+  it("rejects $inc on a missing field", () => {
+    // Strict rule: the field must already exist as a number.
+    expect(() => applyPatch(base(), { character: { kills: { $inc: 1 } } })).toThrow();
+  });
+
+  it("rejects $inc on null", () => {
+    const state = { character: { score: null } };
+    expect(() => applyPatch(state, { character: { score: { $inc: 1 } } })).toThrow();
   });
 
   it("rejects $inc on a string", () => {
@@ -137,6 +142,15 @@ describe("$pull", () => {
   it("rejects $pull on a non-array", () => {
     expect(() => applyPatch(base(), { character: { gold: { $pull: 1 } } })).toThrow();
   });
+
+  it("does not remove objects by deep equality — primitive-only limitation", () => {
+    // $pull uses ===. An object in the pull argument is compared by reference,
+    // so it will never match an object already in the array.
+    const state = { items: [{ id: 1 }, { id: 2 }] };
+    const result = applyPatch(state, { items: { $pull: { id: 1 } } });
+    // Both items remain because { id: 1 } !== the object stored in the array.
+    expect((result as any).items).toHaveLength(2);
+  });
 });
 
 // ── $unset ────────────────────────────────────────────────────────────────────
@@ -188,6 +202,27 @@ describe("nested paths", () => {
       quests: { active: { $set: ["find the egg"] } },
     });
     expect((result as any).quests.active).toEqual(["find the egg"]);
+  });
+
+  it("throws when a patch tries to descend into a primitive intermediate", () => {
+    // character.gold is a number, not an object — can't walk into it.
+    expect(() =>
+      applyPatch(base(), { character: { gold: { deeper: { $set: 1 } } } })
+    ).toThrow(/Cannot descend/);
+  });
+
+  it("throws when a patch tries to descend into an array intermediate", () => {
+    // character.inventory is an array — can't treat it as a plain object.
+    expect(() =>
+      applyPatch(base(), { character: { inventory: { 0: { $set: "knife" } } } })
+    ).toThrow(/Cannot descend/);
+  });
+
+  it("throws when a patch tries to descend into a null intermediate", () => {
+    const state = { character: { mount: null } };
+    expect(() =>
+      applyPatch(state, { character: { mount: { name: { $set: "Ember" } } } })
+    ).toThrow(/Cannot descend/);
   });
 });
 

@@ -1,9 +1,8 @@
-type Op =
-  | { $set: unknown }
-  | { $inc: unknown }
-  | { $push: unknown }
-  | { $pull: unknown }
-  | { $unset: unknown };
+// An Op is any single-key object whose key starts with "$".
+// All validation is done at runtime in applyOp — the type is structural,
+// not a discriminated union, because isOp is intentionally loose (unknown ops
+// reach the fallthrough throw rather than being rejected at the type level).
+type Op = Record<string, unknown>;
 
 function isOp(value: unknown): value is Op {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
@@ -13,7 +12,7 @@ function isOp(value: unknown): value is Op {
 
 function applyOp(parent: Record<string, unknown>, key: string, op: Op, path: string): void {
   if ("$set" in op) {
-    parent[key] = op.$set;
+    parent[key] = op["$set"];
     return;
   }
 
@@ -23,10 +22,16 @@ function applyOp(parent: Record<string, unknown>, key: string, op: Op, path: str
   }
 
   if ("$inc" in op) {
-    const delta = op.$inc;
+    const delta = op["$inc"];
     if (typeof delta !== "number") throw new Error(`$inc at ${path}: delta must be a number`);
-    const current = parent[key] ?? 0;
-    if (typeof current !== "number") throw new Error(`$inc at ${path}: current value is not a number`);
+    // Strict: the field must already exist as a number. Missing, null, or
+    // wrong type all throw — silent default-to-zero would mask state model bugs.
+    const current = parent[key];
+    if (typeof current !== "number") {
+      throw new Error(
+        `$inc at ${path}: current value must be a number (got ${current === undefined ? "missing" : typeof current})`
+      );
+    }
     parent[key] = current + delta;
     return;
   }
@@ -34,7 +39,7 @@ function applyOp(parent: Record<string, unknown>, key: string, op: Op, path: str
   if ("$push" in op) {
     const current = parent[key] ?? [];
     if (!Array.isArray(current)) throw new Error(`$push at ${path}: target is not an array`);
-    const vals = Array.isArray(op.$push) ? op.$push : [op.$push];
+    const vals = Array.isArray(op["$push"]) ? op["$push"] : [op["$push"]];
     parent[key] = [...current, ...vals];
     return;
   }
@@ -43,13 +48,14 @@ function applyOp(parent: Record<string, unknown>, key: string, op: Op, path: str
     const current = parent[key];
     if (current === undefined) return;
     if (!Array.isArray(current)) throw new Error(`$pull at ${path}: target is not an array`);
-    const target = op.$pull;
+    // Uses === equality. Only works reliably for primitives (strings, numbers,
+    // booleans). Object or array values are compared by reference, not structure.
+    const target = op["$pull"];
     parent[key] = current.filter((item) => item !== target);
     return;
   }
 
-  const op_ = op as Record<string, unknown>;
-  const opName = Object.keys(op_)[0];
+  const opName = Object.keys(op)[0];
   throw new Error(`Unknown operator ${opName} at ${path}`);
 }
 
@@ -62,8 +68,16 @@ function walk(state: Record<string, unknown>, patch: unknown, path: string): voi
     if (isOp(value)) {
       applyOp(state, key, value, keyPath);
     } else {
-      if (typeof state[key] !== "object" || state[key] === null || Array.isArray(state[key])) {
+      const cur = state[key];
+      if (cur === undefined) {
+        // Key absent — create an empty intermediate object.
         state[key] = {};
+      } else if (typeof cur !== "object" || cur === null || Array.isArray(cur)) {
+        // Key present but not a plain object — descending would silently destroy
+        // data. Throw so the patch is rejected and the original is unchanged.
+        throw new Error(
+          `Cannot descend into ${keyPath}: expected plain object, got ${Array.isArray(cur) ? "array" : cur === null ? "null" : typeof cur}`
+        );
       }
       walk(state[key] as Record<string, unknown>, value, keyPath);
     }
