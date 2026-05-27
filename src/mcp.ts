@@ -146,9 +146,9 @@ that path. Useful for checking a single field without pulling the whole document
 
 A patch is a nested object where leaf values are operator objects:
   { "$set": value }   — replace
-  { "$inc": number }  — add (use negative to subtract)
-  { "$push": value }  — append to array (value or array of values)
-  { "$pull": value }  — remove matching items from array
+  { "$inc": number }  — add (use negative to subtract); field must already exist as a number — use $set for first-time writes
+  { "$push": value }  — append to array (value or array of values); creates the array if absent
+  { "$pull": value }  — remove matching items from array (primitive === equality only)
   { "$unset": true }  — delete the key
 
 Operators are applied atomically: if any single operation fails, the entire
