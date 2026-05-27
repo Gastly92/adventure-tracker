@@ -35,7 +35,7 @@ export class Storage {
   async getCampaign(idOrName: string): Promise<Campaign | null> {
     const row = await this.db
       .prepare(
-        "SELECT id, name, state_json, created_at, updated_at FROM campaigns WHERE id = ? OR name = ? LIMIT 1"
+        "SELECT id, name, state_json, created_at, updated_at FROM campaigns WHERE id = ? OR name = ? ORDER BY updated_at DESC LIMIT 1"
       )
       .bind(idOrName, idOrName)
       .first<{ id: string; name: string; state_json: string; created_at: string; updated_at: string }>();
