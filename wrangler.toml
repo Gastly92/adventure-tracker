@@ -1,0 +1,10 @@
+name = "adventure-tracker"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "adventure-tracker"
+database_id = "placeholder-replace-with-real-id"
+migrations_dir = "migrations"

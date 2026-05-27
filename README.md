@@ -61,9 +61,9 @@ roll(expression, label?) -> { expression, rolls, total, label? }
 A patch is a nested object where leaf values are operator objects. Operators:
 
 - `$set` — replace the value at the path
-- `$inc` — add a number (negative to subtract)
-- `$push` — append to an array (single value or array of values)
-- `$pull` — remove matching values from an array
+- `$inc` — add a number (negative to subtract); the field must already exist as a number
+- `$push` — append to an array (single value or array of values); creates the array if absent
+- `$pull` — remove matching values from an array using `===` equality; works for primitives (strings, numbers, booleans) only — object values are compared by reference, not structure
 - `$unset` — delete the key
 
 Example:
