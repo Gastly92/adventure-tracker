@@ -4,6 +4,11 @@ import { roll as rollDice } from "./dice.js";
 import { applyPatch } from "./state.js";
 import { Storage } from "./storage.js";
 
+const LOG_TAIL_MAX = 500;
+
+// Throws "Path not found: <path>" if any segment is missing or if an
+// intermediate node is not a plain object. Explicit null values are returned
+// cleanly; only undefined (key absent) triggers the error.
 function getAtPath(state: unknown, path: string): unknown {
   const parts = path.split(".").filter(Boolean);
   let cur: unknown = state;
@@ -12,6 +17,7 @@ function getAtPath(state: unknown, path: string): unknown {
       throw new Error(`Path not found: ${path}`);
     }
     cur = (cur as Record<string, unknown>)[part];
+    if (cur === undefined) throw new Error(`Path not found: ${path}`);
   }
   return cur;
 }
@@ -23,6 +29,10 @@ function text(value: unknown): { content: [{ type: "text"; text: string }] } {
 function err(message: string): { content: [{ type: "text"; text: string }]; isError: true } {
   return { content: [{ type: "text", text: message }], isError: true };
 }
+
+const campaignParam = z
+  .string()
+  .describe("Campaign UUID or exact campaign name.");
 
 export function createMcpServer(env: Env): McpServer {
   const server = new McpServer({ name: "adventure-tracker", version: "0.1.0" });
@@ -81,7 +91,7 @@ Use this at the start of every session to restore context. The state document
 encodes the current facts of the world; the recent log provides the narrative
 thread from the last session.`,
     {
-      campaign_id_or_name: z.string().describe("Campaign UUID or exact campaign name."),
+      campaign_id_or_name: campaignParam,
     },
     async ({ campaign_id_or_name }) => {
       const campaign = await storage.getCampaign(campaign_id_or_name);
@@ -100,13 +110,15 @@ thread from the last session.`,
 
   server.tool(
     "campaign_delete",
-    "Permanently delete a campaign and all its log and note entries. Irreversible.",
+    "Permanently delete a campaign and all its log and note entries. Irreversible. Returns { ok, deleted } on success or an error if the campaign is not found.",
     {
-      campaign_id: z.string().describe("UUID of the campaign to delete."),
+      campaign_id_or_name: campaignParam,
     },
-    async ({ campaign_id }) => {
-      await storage.deleteCampaign(campaign_id);
-      return text({ ok: true });
+    async ({ campaign_id_or_name }) => {
+      const campaign = await storage.getCampaign(campaign_id_or_name);
+      if (!campaign) return err(`Campaign not found: ${campaign_id_or_name}`);
+      await storage.deleteCampaign(campaign.id);
+      return text({ ok: true, deleted: campaign.name });
     }
   );
 
@@ -118,17 +130,18 @@ thread from the last session.`,
 
 With no path argument, returns the full state document.
 With a dot-separated path (e.g. "character.hp.current"), returns the value at
-that path. Useful for checking a single field without pulling the whole document.`,
+that path. Useful for checking a single field without pulling the whole document.
+Returns an error if the path does not exist; explicit null values are returned cleanly.`,
     {
-      campaign_id: z.string().describe("Campaign UUID."),
+      campaign_id_or_name: campaignParam,
       path: z
         .string()
         .optional()
         .describe('Dot-separated JSON path, e.g. "character.gold". Omit for the full state.'),
     },
-    async ({ campaign_id, path }) => {
-      const campaign = await storage.getCampaign(campaign_id);
-      if (!campaign) return err(`Campaign not found: ${campaign_id}`);
+    async ({ campaign_id_or_name, path }) => {
+      const campaign = await storage.getCampaign(campaign_id_or_name);
+      if (!campaign) return err(`Campaign not found: ${campaign_id_or_name}`);
       if (!path) return text(campaign.state);
       try {
         return text(getAtPath(campaign.state, path));
@@ -166,19 +179,19 @@ Example patch:
   "npcs": { "Anneli": { "disposition": { "$set": "wary" } } }
 }`,
     {
-      campaign_id: z.string().describe("Campaign UUID."),
+      campaign_id_or_name: campaignParam,
       patch: z.record(z.string(), z.unknown()).describe("Patch object with operator leaves."),
     },
-    async ({ campaign_id, patch }) => {
-      const campaign = await storage.getCampaign(campaign_id);
-      if (!campaign) return err(`Campaign not found: ${campaign_id}`);
+    async ({ campaign_id_or_name, patch }) => {
+      const campaign = await storage.getCampaign(campaign_id_or_name);
+      if (!campaign) return err(`Campaign not found: ${campaign_id_or_name}`);
       let newState: unknown;
       try {
         newState = applyPatch(campaign.state, patch);
       } catch (e) {
         return err(`Patch rejected: ${e instanceof Error ? e.message : String(e)}`);
       }
-      const updated = await storage.updateCampaignState(campaign_id, newState);
+      const updated = await storage.updateCampaignState(campaign.id, newState);
       return text(updated.state);
     }
   );
@@ -193,11 +206,13 @@ The log is the narrative timeline — significant events, outcomes, discoveries.
 Write log entries as past-tense facts: "Vex killed the gangplank guard with a
 poisoned arrow." Keep them brief and factual so they are useful as a recap.`,
     {
-      campaign_id: z.string().describe("Campaign UUID."),
+      campaign_id_or_name: campaignParam,
       entry: z.string().describe("Log entry text."),
     },
-    async ({ campaign_id, entry }) => {
-      await storage.appendEntry(campaign_id, "log", entry);
+    async ({ campaign_id_or_name, entry }) => {
+      const campaign = await storage.getCampaign(campaign_id_or_name);
+      if (!campaign) return err(`Campaign not found: ${campaign_id_or_name}`);
+      await storage.appendEntry(campaign.id, "log", entry);
       return text({ ok: true });
     }
   );
@@ -206,18 +221,21 @@ poisoned arrow." Keep them brief and factual so they are useful as a recap.`,
 
   server.tool(
     "log_tail",
-    "Return the N most recent log entries for a campaign, newest first. Default N is 20.",
+    `Return the N most recent log entries for a campaign, newest first. Default N is 20, maximum is ${LOG_TAIL_MAX}.`,
     {
-      campaign_id: z.string().describe("Campaign UUID."),
+      campaign_id_or_name: campaignParam,
       n: z
         .number()
         .int()
         .positive()
         .optional()
-        .describe("Number of entries to return. Defaults to 20."),
+        .describe(`Number of entries to return. Defaults to 20, capped at ${LOG_TAIL_MAX}.`),
     },
-    async ({ campaign_id, n }) => {
-      const entries = await storage.getEntries(campaign_id, "log", n ?? 20);
+    async ({ campaign_id_or_name, n }) => {
+      const campaign = await storage.getCampaign(campaign_id_or_name);
+      if (!campaign) return err(`Campaign not found: ${campaign_id_or_name}`);
+      const limit = Math.min(n ?? 20, LOG_TAIL_MAX);
+      const entries = await storage.getEntries(campaign.id, "log", limit);
       return text(entries.map((e) => ({ content: e.content, created_at: e.created_at })));
     }
   );
@@ -233,15 +251,17 @@ suspicions, rumours, things to remember, relationship details. Unlike log
 entries, notes are not in chronological order and are searchable by tag or
 substring.`,
     {
-      campaign_id: z.string().describe("Campaign UUID."),
+      campaign_id_or_name: campaignParam,
       text: z.string().describe("Note content."),
       tags: z
         .array(z.string())
         .optional()
-        .describe("Optional tags for later retrieval, e.g. [\"npc\", \"anneli\"]."),
+        .describe('Optional tags for later retrieval, e.g. ["npc", "anneli"].'),
     },
-    async ({ campaign_id, text: noteText, tags }) => {
-      await storage.appendEntry(campaign_id, "note", { text: noteText, tags: tags ?? [] });
+    async ({ campaign_id_or_name, text: noteText, tags }) => {
+      const campaign = await storage.getCampaign(campaign_id_or_name);
+      if (!campaign) return err(`Campaign not found: ${campaign_id_or_name}`);
+      await storage.appendEntry(campaign.id, "note", { text: noteText, tags: tags ?? [] });
       return text({ ok: true });
     }
   );
@@ -254,11 +274,13 @@ substring.`,
 
 Returns all matching notes, newest first.`,
     {
-      campaign_id: z.string().describe("Campaign UUID."),
+      campaign_id_or_name: campaignParam,
       query: z.string().describe("Substring to search for in note text and tags."),
     },
-    async ({ campaign_id, query }) => {
-      const notes = await storage.searchNotes(campaign_id, query);
+    async ({ campaign_id_or_name, query }) => {
+      const campaign = await storage.getCampaign(campaign_id_or_name);
+      if (!campaign) return err(`Campaign not found: ${campaign_id_or_name}`);
+      const notes = await storage.searchNotes(campaign.id, query);
       return text(notes.map((n) => ({ content: n.content, created_at: n.created_at })));
     }
   );
