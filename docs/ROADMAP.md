@@ -21,9 +21,9 @@ without changing words or meaning. Check all
 tracked files covered by the upstream
 checker, including YAML and scripts; make
 formatting-only fixes if flagged and verify
-workflow semantics. The two release docs
-already follow the rule. Keep this separate
-from the import.
+workflow semantics. All three release
+docs already follow the rule. Keep this
+separate from the import.
 
 **Done when:** The pinned template checker
 passes on the existing repo. No iOS setup or
@@ -67,20 +67,23 @@ embedded.
 **Scope:** Local save store, campaign
 picker, turn UI, character and inventory
 views, dice history and recap. Use a fake
-narrator. No server or account.
+narrator. Cover offline and save errors.
+No server or account.
 
 **Done when:** In airplane mode, play a
 sample turn, quit, and reopen to the same
-sheet and recap. Verify VoiceOver and
-larger text on iPhone.
+sheet and recap. Automate that flow in CI
+and verify VoiceOver and larger text on
+iPhone.
 
 ## PR 3: Add a local turn and ledger engine
 
 **Depends on:** 2.
 
 **Scope:** Typed inventory operations,
-atomic commits, stable action IDs,
-revision checks and pending turn recovery.
+atomic turn commits, stable action IDs,
+revision checks, durable roll recording
+before display, and pending turn recovery.
 Support repeated model-tool exchanges
 within one turn with a scripted narrator.
 
@@ -109,8 +112,9 @@ spend with no tool call, a wrong or extra
 change, and disagreement after retry.
 Restarting a pending turn never spends
 twice or rolls again. On reviewer failure
-the player can retry or discard; the last
-committed inventory remains visible.
+the player can retry or resume later.
+Discard only before a roll is recorded.
+The last committed save stays visible.
 
 ## PR 5: Prove one live turn on TestFlight
 

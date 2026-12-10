@@ -38,26 +38,32 @@ as incorrect proposed effects.
    Give each pending turn a stable ID and
    record its starting save revision.
 2. The narrator requests a roll when it
-   matters. The app rolls, records the
-   expression and result, and returns it
-   so the narrator can continue the turn
-   and call another tool if needed. A new
-   roll may depend on an earlier result.
-   No pre-rolling a list or inventing
-   a result in the story.
-3. Validate and stage inventory proposals.
-   Later tools in the turn can see the
-   provisional balance; the committed
-   inventory stays unchanged. The UI can
-   show dice and provisional narration,
-   but only saved receipts show a final
-   inventory change.
+   matters. Record which action the roll
+   resolves. For an action with a cost,
+   validate and stage that cost before
+   rolling, then bind it to the action.
+   Persist the pending turn ID, action
+   ID, expression, label and result in
+   the local store before returning or
+   showing the result. On persistence
+   failure, reveal no result. A later
+   roll may depend on an earlier one.
+   No pre-rolling or invented results.
+3. Validate and stage inventory, sheet,
+   quest and log changes in the pending
+   turn. Later tools can see staged
+   state. The last committed save stays
+   unchanged. Show durable dice results
+   and provisional narration, but only
+   saved receipts show final changes.
 4. Before finalizing, give the reviewer
-   the player's intent, relevant starting
-   inventory, recorded dice and approved
-   action evidence, and the draft scene.
-   Don't show the narrator's proposed
-   inventory changes or its reasoning.
+   the player's message, relevant
+   starting inventory, saved rolls with
+   action labels, and draft scene text.
+   Omit the narrator's reasoning and
+   inventory tool calls, proposals and
+   receipts, including staged roll costs.
+   Labels name the action, not its cost.
    Ask what was actually spent, used,
    gained or lost, with item and quantity,
    supporting evidence and any ambiguity.
@@ -66,19 +72,22 @@ as incorrect proposed effects.
 5. Compare normalized effects against
    the proposals. On agreement, check
    the starting revision again and commit
-   the approved ledger events and final
-   story together. Draw receipts and new
-   totals from that commit, not the prose.
+   approved inventory, sheet, quest and
+   log changes with the final story in
+   one transaction. Draw receipts and
+   totals from that saved transaction.
 
 For example: sneak behind a wall and
 then try to shoot. If the guard stops you
 before release, no arrow is spent. If you
 release the arrow and the attack misses,
-one arrow is spent. An attack roll alone
-doesn't prove release; use the scene and
-action evidence. The second roll shouldn't
-happen at all if the first check ends the
-attempt before the shot.
+one arrow is spent. Request the attack
+roll only after committing to releasing
+the arrow and staging its cost. No second
+roll if the first check ends the attempt
+before the shot. Once a roll is recorded,
+its action and committed cost are fixed;
+reconciliation can't take them back.
 
 ## When they disagree
 
@@ -93,19 +102,24 @@ Compare the corrected version again before
 committing. Don't let either model silently
 overwrite the ledger.
 
-If evidence is ambiguous, ask the player a
-short question, such as "Did you release
-the arrow or hold your shot?" Keep the turn
-pending with its rolls and the last saved
-inventory until they answer. If the reviewer
-is unavailable or its output is invalid,
-let the player retry the review or discard
-the pending turn; don't imply it passed.
-Discarding keeps prior saves intact and
-marks already rolled dice as abandoned.
-Recover the same roll on retry or app
-restart; a new request ID alone must not
-reroll the same recorded action.
+If evidence is ambiguous, clarify only
+facts that cannot change a recorded
+roll, its action or its cost. For
+example, ask which pouch gets already
+awarded loot, not whether an arrow already
+fired was held back. Keep the previous
+save visible while the turn is pending.
+
+If review fails, allow retry or leaving
+the campaign and resuming later. Allow
+discard only before any roll has been
+recorded; discard drops all staged
+changes. After a roll, keep the pending
+turn and resume it before accepting a
+new turn in that campaign. Reuse the
+saved roll for the same action after a
+retry or restart. A new request ID
+doesn't create another roll.
 
 Show an explicit receipt, for example
 "Arrow used · 5 left", only after commit.
@@ -125,6 +139,10 @@ a different ruling.
   shot misses; prose implies a spend but
   no tool called; duplicate or wrong item;
   an ambiguous turn; reviewer failure.
+  Test a restart before and after showing
+  a roll, a failed commit that changes
+  neither HP nor items, and that discard
+  cannot reset a recorded roll.
   Verify a weak or wrong review cannot
   create a balance the game rules forbid.
 - During playtesting run the reviewer on

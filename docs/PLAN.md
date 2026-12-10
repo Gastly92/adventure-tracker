@@ -116,10 +116,11 @@ Use the official Sign in with ChatGPT
 plan-consent flow for eligible users. The
 open-source preview documents locally run
 apps; paid or remotely hosted use has a
-separate inquiry path. Confirm whether an App
-Store build with on-device inference
-orchestration and a hosted campaign service
-qualifies. The repo is currently private:
+separate inquiry path. Confirm whether
+an App Store build with local saves,
+on-device tool execution and direct
+provider calls qualifies. The repo is
+currently private:
 settle source licensing/visibility and
 supported distribution with the maintainer
 before relying on the OSS route. Native
@@ -135,10 +136,10 @@ part of that check.
 Try an on-device Responses client using
 system browser auth, supported OAuth
 registration, PKCE and the registered HTTPS
-callback. Store provider tokens only on
-device under the user's control; never send
-them to the campaign backend or put a client
-secret in the app. Follow preview
+callback. Keep provider tokens on the
+device under the user's control. Don't
+relay them through a project server or
+bundle a client secret. Follow preview
 requirements for streaming and
 client-supplied context. Hosted MCP isn't
 available on that route: expose supported
