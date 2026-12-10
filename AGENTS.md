@@ -30,17 +30,28 @@ No Mac or local iPhone build is needed.
 npm ci
 npm run typecheck
 npm test
-npm run check
 ```
 
 The `Test` workflow runs on PRs and on
 pushes to `main`. It installs dependencies
 and runs type checking and Vitest on
-Linux; `npm run check` runs Biome locally.
-Read the failing job before blaming a
-change. Say which checks ran and which
-didn't. Use local Workers/D1 test fixtures
-for changes to behavior or storage.
+Linux. Read the failing job before
+blaming a change. Say which checks ran
+and which didn't.
+
+Do not use `npm run check` as a gate yet:
+the existing `biome.json` has legacy
+settings that the installed Biome 2
+rejects. Migrate it and restore the check
+in a separate PR.
+
+Storage tests use Miniflare's local D1.
+`test/storage.test.ts` creates the schema
+from `SCHEMA_STATEMENTS`; it does not run
+`migrations/`. Add a new numbered SQL
+migration for any schema change and
+update that fixture in the same PR,
+including relevant indexes.
 
 ## Preserve the game contract
 
