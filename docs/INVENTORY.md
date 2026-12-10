@@ -1,0 +1,165 @@
+# Inventory and turn design
+
+The inventory is a reason to play in the
+app. The player should be able to tell
+what changed, why it changed, and what is
+left without reading the whole chat.
+
+## Who owns what
+
+- The narrator interprets intent, decides
+  when checks matter, and tells the story.
+  It can propose effects but can't write
+  a save or supply a purported roll.
+- The local game engine owns rolls and the
+  inventory ledger. Use explicit actions
+  such as spend gold, use an item or add
+  loot. Reject negative balances, missing
+  items, nonpositive quantities, and
+  unsupported changes. Remove empty stacks.
+  Apply the approved batch atomically.
+- A fresh model call reviews inventory
+  effects. Start with a separate call to
+  the same supported model. A different
+  model may catch different mistakes,
+  but it isn't a launch dependency.
+  The reviewer has no tools or write access.
+
+Unit tests can prove that a bad action
+doesn't corrupt the ledger. They can't
+prove the narrator remembered an action.
+The reviewer looks for omissions as well
+as incorrect proposed effects.
+
+## One player message, multiple rolls
+
+1. Load the local save and send a bounded
+   recap and relevant state to the narrator.
+   Give each pending turn a stable ID and
+   record its starting save revision.
+2. The narrator requests a roll when it
+   matters. Record which action the roll
+   resolves. For an action with a cost,
+   validate and stage that cost before
+   rolling, then bind it to the action.
+   Persist the pending turn ID, action
+   ID, expression, label and result in
+   the local store before returning or
+   showing the result. On persistence
+   failure, reveal no result. A later
+   roll may depend on an earlier one.
+   No pre-rolling or invented results.
+3. Validate and stage inventory, sheet,
+   quest and log changes in the pending
+   turn. Later tools can see staged
+   state. The last committed save stays
+   unchanged. Show durable dice results
+   and provisional narration, but only
+   saved receipts show final changes.
+4. Before finalizing, give the reviewer
+   the player's message, relevant
+   starting inventory, saved rolls with
+   action labels, and draft scene text.
+   Omit the narrator's reasoning and
+   inventory tool calls, proposals and
+   receipts, including staged roll costs.
+   Labels name the action, not its cost.
+   Ask what was actually spent, used,
+   gained or lost, with item and quantity,
+   supporting evidence and any ambiguity.
+   Include a no-change outcome. Repeated
+   prose doesn't make a repeated spend.
+5. Compare normalized effects against
+   the proposals. On agreement, check
+   the starting revision again and commit
+   approved inventory, sheet, quest and
+   log changes with the final story in
+   one transaction. Draw receipts and
+   totals from that saved transaction.
+
+For example: sneak behind a wall and
+then try to shoot. If the guard stops you
+before release, no arrow is spent. If you
+release the arrow and the attack misses,
+one arrow is spent. Request the attack
+roll only after committing to releasing
+the arrow and staging its cost. No second
+roll if the first check ends the attempt
+before the shot. Once a roll is recorded,
+its action and committed cost are fixed;
+reconciliation can't take them back.
+
+## When they disagree
+
+Keep the recorded rolls and make one
+bounded reconciliation attempt. Identify
+the mismatched effect with evidence. A
+clear correction can restage the inventory
+proposal or revise provisional prose, but
+it must not change a settled roll or invent
+a new outcome to justify the proposal.
+Compare the corrected version again before
+committing. Don't let either model silently
+overwrite the ledger.
+
+If evidence is ambiguous, clarify only
+facts that cannot change a recorded
+roll, its action or its cost. For
+example, ask which pouch gets already
+awarded loot, not whether an arrow already
+fired was held back. Keep the previous
+save visible while the turn is pending.
+
+If review fails, allow retry or leaving
+the campaign and resuming later. Allow
+discard only before any roll has been
+recorded; discard drops all staged
+changes. After a roll, keep the pending
+turn and resume it before accepting a
+new turn in that campaign. Reuse the
+saved roll for the same action after a
+retry or restart. A new request ID
+doesn't create another roll.
+
+Show an explicit receipt, for example
+"Arrow used · 5 left", only after commit.
+Compare inventory effects, not story style
+or whether the reviewer would have made
+a different ruling.
+
+## What to test
+
+- Local tests: overspending, zero/negative
+  quantities, using the last item,
+  nonexistent items, duplicate effects,
+  whole-batch rollback, stale revision,
+  and restart before and after commit.
+- Scripted turns: stealth fails before
+  shooting; stealth succeeds and the
+  shot misses; prose implies a spend but
+  no tool called; duplicate or wrong item;
+  an ambiguous turn; reviewer failure.
+  Test a restart before and after showing
+  a roll, a failed commit that changes
+  neither HP nor items, and that discard
+  cannot reset a recorded roll.
+  Verify a weak or wrong review cannot
+  create a balance the game rules forbid.
+- During playtesting run the reviewer on
+  every turn, including turns with no
+  tool calls. That is how we find misses.
+  Replay a labeled, sanitized set of MCP
+  turns plus intentionally clean cases.
+  Compare no reviewer, same-model fresh
+  review and a second model if available.
+  Track missed changes, false alarms,
+  player interruptions and extra wait
+  (median and slow turns), plus usage.
+  Keep live campaign text out of the repo.
+  Change when review runs only if the data
+  shows we still catch silent omissions.
+
+The additional call consumes time and
+provider usage. A narrow, read-only review
+with a short rubric is the first bet, not
+a group of agents debating every turn.

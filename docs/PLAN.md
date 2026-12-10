@@ -48,87 +48,66 @@ it. Handle securing the personal deployment
 and any old campaign import as separate
 maintainer decisions.
 
-Keep the existing tool behavior: the model
-narrates and adjudicates, the server owns the
-campaign ledger and dice, and state patches
-are atomic. Tool descriptions are part of
-gameplay; preserve them in the port. Keep
-shared game operations behind a narrow
-storage interface. The iOS MCP client and
-Claude's connector can call the same server;
-add a small authenticated first-party API
-only for app needs such as exports, account
-deletion or views that don't belong in the
-agent tool list. Use versioned fixtures and
-contracts to keep the client, game
-operations, and storage adapters in
-agreement.
+**V1 saves and rules run on the iPhone.**
+Store the sheet, inventory, quests, log
+and dice history together in a versioned
+local store. Add export, import and local
+deletion. No Adventure Tracker account,
+campaign server or cloud sync is required.
+Live narration still needs internet and
+a provider that supports direct app use.
+An HTTPS sign-in callback, if required,
+can be hosted without storing campaigns
+or relaying model credentials.
 
-For one turn, the app loads a bounded recap
-and relevant state, sends only the needed
-data to the chosen provider, and executes
-allowlisted structured calls against the game
-service using the app's own session. Validate
-arguments, campaign ownership, and limits
-server-side, regardless of model output.
-Separate prose from confirmed ledger writes;
-show rolls and changes as they happen.
-Persist the roll and committed writes before
-showing them as final. Use operation IDs and
-campaign revisions so retries can't repeat a
-roll or apply the same patch twice and stale
-clients can't silently overwrite newer state.
-Don't imply an interrupted turn rolled back
-if writes already landed: reload the ledger
-and recover from the last confirmed
-operation. Confirm destructive actions in the
-UI; do not expose account or campaign
-deletion to the public pilot's model tools.
-Keep campaign text and model output
-untrusted.
+Keep the current roll-as-you-go behavior:
+the AI can request a die, get the actual
+result, then decide what happens or roll
+again in the same turn. Use client-side
+tools against the local game engine,
+not the remote MCP service. Make inventory
+a first-class feature. Allow only validated
+actions, review for missed effects before
+saving, and surface receipts from the
+ledger. See
+[Inventory and turns](INVENTORY.md)
+for the protocol, discrepancy handling,
+and playtest gates.
 
-## Three different identities
+The existing Claude MCP server is a
+separate way to play. Leave the personal
+deployment alone. Claude's remote
+connector cannot use iPhone-only saves.
+Don't advertise seamless cross-client
+resume or require native players to set
+up Claude. If real demand for shared
+campaigns emerges, plan authenticated
+sync or deliberate transfer separately.
 
-1. **Player account:** use Sign in with Apple
-   as the initial first-party sign-in
-   proposal. Verify Apple identity on the
-   server and issue Adventure Tracker
-   sessions; use a stable internal player ID
-   rather than email. Review recovery and
-   revoke/delete behavior. The campaign API
-   only accepts tokens with the correct
-   audience, expiry and scope. Keep app
-   sessions in the iPhone Keychain.
-2. **Narrator connection:** separate, opt-in
-   consent for use of an AI provider.
-   Disconnecting it does not delete a
-   campaign. Signing in to Adventure Tracker
-   does not give it permission to use someone
-   else's AI plan.
-3. **External MCP client:** authorize the
-   same player through the supported MCP
-   OAuth flow with a token scoped to the game
-   server. Test discovery, consent, refresh
-   and revocation with the target client. Do
-   not accept the AI provider's credentials
-   as campaign credentials, or pass campaign
-   tokens through to a model vendor. See
-   [MCP authorization](https://modelcontextprotocol.io/specification/latest/basic/authorization).
+## Identity and data
 
-Scope every storage operation, including tool
-calls, list, name lookup, search, exports and
-deletes, to the verified player ID. Never
-take it from model or client arguments. Make
-names unique only within a player's campaigns
-and scope entry access through campaign
-ownership. Test two users with the same
-campaign name, attempts to read or modify
-another player's IDs, and revoked or expired
-sessions. Rate-limit by player, bound
-document and tool sizes, track health without
-prompts, tokens or campaign contents in logs,
-and retain an explicit backup, recovery and
-deletion policy.
+Only the narrator connection is needed
+for live v1 play. Get consent for what
+campaign context is sent for narration
+and inventory review. Keep supported
+provider credentials in the iPhone
+Keychain. Disconnecting a narrator
+doesn't delete local saves. A sample,
+sheet browsing, export and deletion work
+without provider access. Don't send the
+whole save when a small recap and the
+relevant items suffice. Imported saves
+and model text are untrusted inputs.
+
+If a future hosted service is approved,
+give it its own player identity and
+scope every operation to the verified
+player. An MCP OAuth token is for that
+game service, not a provider credential.
+Prove cross-player isolation, backups,
+revocation and deletion before taking
+real users. Provider sign-in alone
+does not authorize campaign access.
 
 ## Bring your own narrator
 
@@ -137,10 +116,11 @@ Use the official Sign in with ChatGPT
 plan-consent flow for eligible users. The
 open-source preview documents locally run
 apps; paid or remotely hosted use has a
-separate inquiry path. Confirm whether an App
-Store build with on-device inference
-orchestration and a hosted campaign service
-qualifies. The repo is currently private:
+separate inquiry path. Confirm whether
+an App Store build with local saves,
+on-device tool execution and direct
+provider calls qualifies. The repo is
+currently private:
 settle source licensing/visibility and
 supported distribution with the maintainer
 before relying on the OSS route. Native
@@ -156,10 +136,10 @@ part of that check.
 Try an on-device Responses client using
 system browser auth, supported OAuth
 registration, PKCE and the registered HTTPS
-callback. Store provider tokens only on
-device under the user's control; never send
-them to the campaign backend or put a client
-secret in the app. Follow preview
+callback. Keep provider tokens on the
+device under the user's control. Don't
+relay them through a project server or
+bundle a client secret. Follow preview
 requirements for streaming and
 client-supplied context. Hosted MCP isn't
 available on that route: expose supported
@@ -191,9 +171,10 @@ Verify setup and play on a real iPhone before
 publishing the guide; don't depend on adding
 a custom connector inside the app.
 
-For PR 4, put staging MCP on public HTTPS
+If the separate MCP pilot is approved,
+put staging MCP on public HTTPS
 port 443, reachable from Anthropic's servers.
-For PR B, target a Claude-supported MCP
+Target a Claude-supported MCP
 authorization revision (2025-03-26,
 2025-06-18 or 2025-11-25 per the current
 guide). Test client registration with CIMD
@@ -273,20 +254,14 @@ an external live pilot or App Store release.
 
 ## Cloudflare or Azure?
 
-**Default for the first pilot: a new
-authenticated Workers + D1 environment.**
-This keeps the TypeScript runtime, MCP
-transport, SQL dialect, Miniflare tests and
-phone deployment workflow that already work.
-Add isolated dev/staging and pilot data,
-scoped credentials, recovery checks and
-explicit promotion. No legacy data is copied.
-Tradeoff: two cloud consoles if Less Money
-runs on Azure, two deploy stacks, and
-continued D1 coupling unless isolated behind
-the storage interface. Secure and test player
-isolation either way; moving hosts does not
-fix it.
+**Neither is required for native v1.**
+Defer hosting until we have evidence
+that people want shared saves or a public
+MCP service. If approved, a separate
+authenticated Workers + D1 pilot is the
+baseline because it preserves the current
+runtime and tests. Use isolated test data
+and leave the personal Worker untouched.
 
 **Azure candidate: Functions Flex Consumption
 plus Azure SQL Database.** Reuse the
@@ -376,21 +351,23 @@ needed for this docs PR.
   [iOS template guide](https://github.com/Gastly92/ios-template/blob/main/docs/NEW-APP.md)
   and pinned shared iOS CI; keep backend
   checks on Linux.
-- Before external testers: separate
-  environment and fake reviewer data;
-  negative auth tests, successful recovery
-  drill, provider eligibility, consent,
-  server-side quotas, cost alarms, and an
-  owner for support and rollback. Privacy
-  disclosures must explain which data goes to
-  each provider, how long the game service
-  keeps it, and how to revoke and delete it.
+- Before external testers: prove local
+  save recovery and transfer, inventory
+  review on real turns, provider
+  eligibility and consent, and bounded
+  reviewer retries and usage. Use sample
+  data for review and have a rollback and
+  support owner. Explain what data each
+  provider receives and how to revoke
+  access or delete a local save.
 - Before App Store: confirm §§4.8 and 5.1
   against the actual login and AI disclosure
   flows, with explicit permission before
   sharing personal data with third-party AI.
-  Provide in-app account deletion, privacy
-  policy, accurate App Privacy answers and
+  Provide in-app deletion of saves and
+  account deletion if accounts are added.
+  Include a privacy policy, accurate App
+  Privacy answers and
   age rating, support URL, original content
   and review notes. Give App Review a usable
   sample and a safe way to evaluate live
