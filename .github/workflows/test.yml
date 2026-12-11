@@ -1,4 +1,4 @@
-name: Test
+name: MCP Test
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
 
 jobs:
   test:
+    name: MCP Test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
