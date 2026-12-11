@@ -30,9 +30,7 @@ function err(message: string): { content: [{ type: "text"; text: string }]; isEr
   return { content: [{ type: "text", text: message }], isError: true };
 }
 
-const campaignParam = z
-  .string()
-  .describe("Campaign UUID or exact campaign name.");
+const campaignParam = z.string().describe("Campaign UUID or exact campaign name.");
 
 export function createMcpServer(env: Env): McpServer {
   const server = new McpServer({ name: "adventure-tracker", version: "0.1.0" });
@@ -56,7 +54,9 @@ companions, known NPCs with their dispositions and locations, active quest
 threads, and any world facts the model will need to recall later. Depth here
 pays off in immersion and continuity for the rest of the campaign.`,
     {
-      name: z.string().describe("Human-readable campaign name, unique is helpful but not required."),
+      name: z
+        .string()
+        .describe("Human-readable campaign name, unique is helpful but not required."),
       initial_state: z
         .record(z.string(), z.unknown())
         .optional()
@@ -66,7 +66,7 @@ pays off in immersion and continuity for the rest of the campaign.`,
       const id = crypto.randomUUID();
       const campaign = await storage.createCampaign(id, name, initial_state ?? {});
       return text({ campaign_id: campaign.id, name: campaign.name, state: campaign.state });
-    }
+    },
   );
 
   // ── campaign_list ─────────────────────────────────────────────────────────
@@ -77,8 +77,10 @@ pays off in immersion and continuity for the rest of the campaign.`,
     {},
     async () => {
       const campaigns = await storage.listCampaigns();
-      return text(campaigns.map((c) => ({ campaign_id: c.id, name: c.name, updated_at: c.updated_at })));
-    }
+      return text(
+        campaigns.map((c) => ({ campaign_id: c.id, name: c.name, updated_at: c.updated_at })),
+      );
+    },
   );
 
   // ── campaign_load ─────────────────────────────────────────────────────────
@@ -103,7 +105,7 @@ thread from the last session.`,
         state: campaign.state,
         recent_log: log.map((e) => ({ content: e.content, created_at: e.created_at })),
       });
-    }
+    },
   );
 
   // ── campaign_delete ───────────────────────────────────────────────────────
@@ -119,7 +121,7 @@ thread from the last session.`,
       if (!campaign) return err(`Campaign not found: ${campaign_id_or_name}`);
       await storage.deleteCampaign(campaign.id);
       return text({ ok: true, deleted: campaign.name });
-    }
+    },
   );
 
   // ── state_get ─────────────────────────────────────────────────────────────
@@ -148,7 +150,7 @@ Returns an error if the path does not exist; explicit null values are returned c
       } catch (e) {
         return err(e instanceof Error ? e.message : String(e));
       }
-    }
+    },
   );
 
   // ── state_update ──────────────────────────────────────────────────────────
@@ -193,7 +195,7 @@ Example patch:
       }
       const updated = await storage.updateCampaignState(campaign.id, newState);
       return text(updated.state);
-    }
+    },
   );
 
   // ── log_append ────────────────────────────────────────────────────────────
@@ -214,7 +216,7 @@ poisoned arrow." Keep them brief and factual so they are useful as a recap.`,
       if (!campaign) return err(`Campaign not found: ${campaign_id_or_name}`);
       await storage.appendEntry(campaign.id, "log", entry);
       return text({ ok: true });
-    }
+    },
   );
 
   // ── log_tail ──────────────────────────────────────────────────────────────
@@ -237,7 +239,7 @@ poisoned arrow." Keep them brief and factual so they are useful as a recap.`,
       const limit = Math.min(n ?? 20, LOG_TAIL_MAX);
       const entries = await storage.getEntries(campaign.id, "log", limit);
       return text(entries.map((e) => ({ content: e.content, created_at: e.created_at })));
-    }
+    },
   );
 
   // ── note_append ───────────────────────────────────────────────────────────
@@ -263,7 +265,7 @@ substring.`,
       if (!campaign) return err(`Campaign not found: ${campaign_id_or_name}`);
       await storage.appendEntry(campaign.id, "note", { text: noteText, tags: tags ?? [] });
       return text({ ok: true });
-    }
+    },
   );
 
   // ── note_search ───────────────────────────────────────────────────────────
@@ -282,7 +284,7 @@ Returns all matching notes, newest first.`,
       if (!campaign) return err(`Campaign not found: ${campaign_id_or_name}`);
       const notes = await storage.searchNotes(campaign.id, query);
       return text(notes.map((n) => ({ content: n.content, created_at: n.created_at })));
-    }
+    },
   );
 
   // ── roll ──────────────────────────────────────────────────────────────────
@@ -302,9 +304,7 @@ Returns the original expression, every individual roll, the modifier, and the
 total. Rolls happen server-side via crypto.getRandomValues — results are real,
 not narrated. Commit to a check and DC before calling this tool.`,
     {
-      expression: z
-        .string()
-        .describe('Dice expression, e.g. "2d6+3", "4d6kh3", "2d20kl1".'),
+      expression: z.string().describe('Dice expression, e.g. "2d6+3", "4d6kh3", "2d20kl1".'),
       label: z
         .string()
         .optional()
@@ -317,7 +317,7 @@ not narrated. Commit to a check and DC before calling this tool.`,
       } catch (e) {
         return err(e instanceof Error ? e.message : String(e));
       }
-    }
+    },
   );
 
   return server;

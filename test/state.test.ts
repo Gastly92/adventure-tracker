@@ -18,7 +18,9 @@ const base = () => ({
 
 describe("$set", () => {
   it("replaces a top-level value", () => {
-    const result = applyPatch(base(), { character: { name: { $set: "Rex" } } }) as typeof base extends () => infer T ? T : never;
+    const result = applyPatch(base(), {
+      character: { name: { $set: "Rex" } },
+    }) as typeof base extends () => infer T ? T : never;
     expect((result as ReturnType<typeof base>).character.name).toBe("Rex");
   });
 
@@ -90,13 +92,22 @@ describe("$inc", () => {
 describe("$push", () => {
   it("appends a single item to an array", () => {
     const result = applyPatch(base(), { character: { inventory: { $push: "torch" } } });
-    expect((result as ReturnType<typeof base>).character.inventory).toEqual(["dagger", "rope", "torch"]);
+    expect((result as ReturnType<typeof base>).character.inventory).toEqual([
+      "dagger",
+      "rope",
+      "torch",
+    ]);
   });
 
   it("appends multiple items when given an array", () => {
-    const result = applyPatch(base(), { character: { inventory: { $push: ["torch", "rations"] } } });
+    const result = applyPatch(base(), {
+      character: { inventory: { $push: ["torch", "rations"] } },
+    });
     expect((result as ReturnType<typeof base>).character.inventory).toEqual([
-      "dagger", "rope", "torch", "rations",
+      "dagger",
+      "rope",
+      "torch",
+      "rations",
     ]);
   });
 
@@ -162,9 +173,7 @@ describe("$unset", () => {
   });
 
   it("is a no-op when the key does not exist", () => {
-    expect(() =>
-      applyPatch(base(), { character: { unknownKey: { $unset: true } } })
-    ).not.toThrow();
+    expect(() => applyPatch(base(), { character: { unknownKey: { $unset: true } } })).not.toThrow();
   });
 
   it("can unset a nested key without affecting siblings", () => {
@@ -206,23 +215,23 @@ describe("nested paths", () => {
 
   it("throws when a patch tries to descend into a primitive intermediate", () => {
     // character.gold is a number, not an object — can't walk into it.
-    expect(() =>
-      applyPatch(base(), { character: { gold: { deeper: { $set: 1 } } } })
-    ).toThrow(/Cannot descend/);
+    expect(() => applyPatch(base(), { character: { gold: { deeper: { $set: 1 } } } })).toThrow(
+      /Cannot descend/,
+    );
   });
 
   it("throws when a patch tries to descend into an array intermediate", () => {
     // character.inventory is an array — can't treat it as a plain object.
     expect(() =>
-      applyPatch(base(), { character: { inventory: { 0: { $set: "knife" } } } })
+      applyPatch(base(), { character: { inventory: { 0: { $set: "knife" } } } }),
     ).toThrow(/Cannot descend/);
   });
 
   it("throws when a patch tries to descend into a null intermediate", () => {
     const state = { character: { mount: null } };
-    expect(() =>
-      applyPatch(state, { character: { mount: { name: { $set: "Ember" } } } })
-    ).toThrow(/Cannot descend/);
+    expect(() => applyPatch(state, { character: { mount: { name: { $set: "Ember" } } } })).toThrow(
+      /Cannot descend/,
+    );
   });
 });
 
@@ -233,8 +242,8 @@ describe("atomicity", () => {
     const state = base();
     const patch = {
       character: {
-        gold: { $inc: 100 },        // valid
-        name: { $inc: 1 },          // invalid — name is a string
+        gold: { $inc: 100 }, // valid
+        name: { $inc: 1 }, // invalid — name is a string
         inventory: { $push: "gem" }, // would succeed if applied
       },
     };

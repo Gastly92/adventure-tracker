@@ -29,21 +29,20 @@ No Mac or local iPhone build is needed.
 ```sh
 npm ci
 npm run typecheck
+npm run check
 npm test
 ```
 
 The `Test` workflow runs on PRs and on
 pushes to `main`. It installs dependencies
-and runs type checking and Vitest on
-Linux. Read the failing job before
+and runs type checking, Biome and Vitest
+on Linux. Read the failing job before
 blaming a change. Say which checks ran
 and which didn't.
 
-Do not use `npm run check` as a gate yet:
-the existing `biome.json` has legacy
-settings that the installed Biome 2
-rejects. Migrate it and restore the check
-in a separate PR.
+`npm run check` runs Biome on `src` and
+`test`. Run `npm run format` to fix
+formatting. Lint warnings don't fail it.
 
 Storage tests use Miniflare's local D1.
 `test/storage.test.ts` creates the schema

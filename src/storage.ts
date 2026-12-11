@@ -25,7 +25,7 @@ export class Storage {
     const ts = now();
     await this.db
       .prepare(
-        "INSERT INTO campaigns (id, name, state_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?)"
+        "INSERT INTO campaigns (id, name, state_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
       )
       .bind(id, name, JSON.stringify(state), ts, ts)
       .run();
@@ -35,10 +35,16 @@ export class Storage {
   async getCampaign(idOrName: string): Promise<Campaign | null> {
     const row = await this.db
       .prepare(
-        "SELECT id, name, state_json, created_at, updated_at FROM campaigns WHERE id = ? OR name = ? ORDER BY updated_at DESC LIMIT 1"
+        "SELECT id, name, state_json, created_at, updated_at FROM campaigns WHERE id = ? OR name = ? ORDER BY updated_at DESC LIMIT 1",
       )
       .bind(idOrName, idOrName)
-      .first<{ id: string; name: string; state_json: string; created_at: string; updated_at: string }>();
+      .first<{
+        id: string;
+        name: string;
+        state_json: string;
+        created_at: string;
+        updated_at: string;
+      }>();
     if (!row) return null;
     return {
       id: row.id,
@@ -60,12 +66,18 @@ export class Storage {
     const ts = now();
     const result = await this.db
       .prepare(
-        "UPDATE campaigns SET state_json = ?, updated_at = ? WHERE id = ? RETURNING id, name, created_at"
+        "UPDATE campaigns SET state_json = ?, updated_at = ? WHERE id = ? RETURNING id, name, created_at",
       )
       .bind(JSON.stringify(state), ts, id)
       .first<{ id: string; name: string; created_at: string }>();
     if (!result) throw new Error(`Campaign not found: ${id}`);
-    return { id: result.id, name: result.name, state, created_at: result.created_at, updated_at: ts };
+    return {
+      id: result.id,
+      name: result.name,
+      state,
+      created_at: result.created_at,
+      updated_at: ts,
+    };
   }
 
   async deleteCampaign(id: string): Promise<void> {
@@ -77,7 +89,7 @@ export class Storage {
     const ts = now();
     await this.db
       .prepare(
-        "INSERT INTO entries (id, campaign_id, kind, content_json, created_at) VALUES (?, ?, ?, ?, ?)"
+        "INSERT INTO entries (id, campaign_id, kind, content_json, created_at) VALUES (?, ?, ?, ?, ?)",
       )
       .bind(id, campaignId, kind, JSON.stringify(content), ts)
       .run();
@@ -86,10 +98,16 @@ export class Storage {
   async getEntries(campaignId: string, kind: "log" | "note", limit = 20): Promise<Entry[]> {
     const { results } = await this.db
       .prepare(
-        "SELECT id, campaign_id, kind, content_json, created_at FROM entries WHERE campaign_id = ? AND kind = ? ORDER BY created_at DESC LIMIT ?"
+        "SELECT id, campaign_id, kind, content_json, created_at FROM entries WHERE campaign_id = ? AND kind = ? ORDER BY created_at DESC LIMIT ?",
       )
       .bind(campaignId, kind, limit)
-      .all<{ id: string; campaign_id: string; kind: string; content_json: string; created_at: string }>();
+      .all<{
+        id: string;
+        campaign_id: string;
+        kind: string;
+        content_json: string;
+        created_at: string;
+      }>();
     return results.map((r) => ({
       id: r.id,
       campaign_id: r.campaign_id,
@@ -102,10 +120,16 @@ export class Storage {
   async searchNotes(campaignId: string, query: string): Promise<Entry[]> {
     const { results } = await this.db
       .prepare(
-        "SELECT id, campaign_id, kind, content_json, created_at FROM entries WHERE campaign_id = ? AND kind = 'note' AND content_json LIKE ? ORDER BY created_at DESC"
+        "SELECT id, campaign_id, kind, content_json, created_at FROM entries WHERE campaign_id = ? AND kind = 'note' AND content_json LIKE ? ORDER BY created_at DESC",
       )
       .bind(campaignId, `%${query}%`)
-      .all<{ id: string; campaign_id: string; kind: string; content_json: string; created_at: string }>();
+      .all<{
+        id: string;
+        campaign_id: string;
+        kind: string;
+        content_json: string;
+        created_at: string;
+      }>();
     return results.map((r) => ({
       id: r.id,
       campaign_id: r.campaign_id,

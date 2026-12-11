@@ -123,7 +123,10 @@ describe("keep lowest (kl)", () => {
 describe("keep + modifier", () => {
   it("4d6kh3+2: total is top 3 plus 2", () => {
     const r = roll("4d6kh3+2");
-    const top3sum = [...r.rolls].sort((a, b) => b - a).slice(0, 3).reduce((s, v) => s + v, 0);
+    const top3sum = [...r.rolls]
+      .sort((a, b) => b - a)
+      .slice(0, 3)
+      .reduce((s, v) => s + v, 0);
     expect(r.total).toBe(top3sum + 2);
   });
 });
