@@ -1,4 +1,4 @@
-name: AdventureTracker
+name: AgentAdventure
 options:
   bundleIdPrefix: com.gastly92
   deploymentTarget:
@@ -22,7 +22,7 @@ settings:
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
     # Translations live in the String
     # Catalog:
-    # AdventureTracker/Localizable.xcstrings
+    # AgentAdventure/Localizable.xcstrings
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
 # Test-only libraries, declared in
@@ -32,18 +32,18 @@ packages:
   TestSupport:
     path: Packages/TestSupport
 targets:
-  AdventureTracker:
+  AgentAdventure:
     type: application
     platform: iOS
     sources:
-      - AdventureTracker
+      - AgentAdventure
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER:
-          com.gastly92.adventuretracker
+          com.gastly92.agentadventure
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName:
-          AdventureTracker
+          Agent Adventure
         INFOPLIST_KEY_UILaunchScreen_Generation:
           YES
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents:
@@ -58,42 +58,42 @@ targets:
           AppIcon
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
-  AdventureTrackerTests:
+  AgentAdventureTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - AdventureTrackerTests
+      - AgentAdventureTests
     dependencies:
-      - target: AdventureTracker
+      - target: AgentAdventure
       - package: TestSupport
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER:
-          com.gastly92.adventuretracker.tests
+          com.gastly92.agentadventure.tests
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: "1"
-  AdventureTrackerUITests:
+  AgentAdventureUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - AdventureTrackerUITests
+      - AgentAdventureUITests
       # The app's list of screens, so UI
       # tests loop over every one.
       - path: >-
-          AdventureTracker/Support/ScreenID.swift
+          AgentAdventure/Support/ScreenID.swift
     dependencies:
-      - target: AdventureTracker
+      - target: AgentAdventure
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER:
-          com.gastly92.adventuretracker.uitests
+          com.gastly92.agentadventure.uitests
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: "1"
 schemes:
-  AdventureTracker:
+  AgentAdventure:
     build:
       targets:
-        AdventureTracker: all
+        AgentAdventure: all
     test:
       gatherCoverageData: true
       # US English and UTC for unit and
@@ -106,7 +106,7 @@ schemes:
       environmentVariables:
         TZ: UTC
       coverageTargets:
-        - AdventureTracker
+        - AgentAdventure
       targets:
-        - AdventureTrackerTests
-        - AdventureTrackerUITests
+        - AgentAdventureTests
+        - AgentAdventureUITests

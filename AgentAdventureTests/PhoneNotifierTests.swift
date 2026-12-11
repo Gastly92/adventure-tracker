@@ -1,4 +1,4 @@
-@testable import AdventureTracker
+@testable import AgentAdventure
 import UserNotifications
 import XCTest
 
