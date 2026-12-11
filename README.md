@@ -17,6 +17,20 @@ deployment. Start a new conversation, point
 Claude at the server, list your campaigns,
 load one, keep playing.
 
+## iPhone app
+
+This repo also holds AdventureTracker, a
+native iPhone app in progress (`project.yml`,
+`AdventureTracker/`, its tests and
+`site/`). It comes from the
+[iOS template](https://github.com/Gastly92/ios-template)
+and builds, tests and ships to TestFlight
+entirely in GitHub Actions. See
+[AGENTS.md](AGENTS.md) for how it is built
+and [docs/ROADMAP.md](docs/ROADMAP.md) for
+the plan. The MCP server below works as
+before.
+
 ## Why this exists
 
 Solo TTRPG-style play with a language model
