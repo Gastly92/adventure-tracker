@@ -1,4 +1,4 @@
-@testable import AdventureTracker
+@testable import OneVeryLastStory
 import SwiftData
 import SwiftUI
 import XCTest

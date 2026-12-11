@@ -1,4 +1,4 @@
-@testable import AdventureTracker
+@testable import OneVeryLastStory
 import XCTest
 
 final class ItemTests: XCTestCase {
