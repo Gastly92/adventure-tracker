@@ -56,11 +56,8 @@ tools for campaign state management and dice
 rolling. Storage is Cloudflare D1 (SQLite at
 the edge). Transport is HTTP so it works from
 the Claude mobile app, the desktop app, and
-the web app without any local install. Auth
-is currently disabled on `/mcp` due to a
-connector limitation (see Auth section);
-security relies on the obscurity of the
-random `workers.dev` subdomain.
+the web app without any local install.
+`/mcp` requires a bearer token (see Auth).
 
 ## Design principles
 
@@ -96,9 +93,8 @@ a real PRNG, with the expression and result
 both logged. The model commits to a check and
 DC before rolling. No fudging.
 
-**One user, one secret.** Single bearer token
-in the design; currently unenforced due to
-connector limitations. No accounts, no roles,
+**One user, one secret.** A single bearer
+token guards `/mcp`. No accounts, no roles,
 no sharing.
 
 ## Tool surface
@@ -311,30 +307,34 @@ turn), this is trivially fast enough.
 ## Auth
 
 Single bearer token stored as a Workers
-secret (`AUTH_TOKEN`). When present, requests
-to `/mcp` must include `Authorization: Bearer
-<token>`; `/health` is always open.
+secret (`AUTH_TOKEN`). Requests to `/mcp`
+must include `Authorization: Bearer <token>`
+or get a 401. If the secret isn't set, `/mcp`
+answers 503 rather than serving campaigns
+openly. `/health` is always open.
 
-> **Connector caveat.** Claude's
-> custom-connector UI authenticates via
-> OAuth, not static bearer tokens. There is
-> no field in the connector setup to supply a
-> bearer header. For a personal hobby
-> deployment the practical path is to leave
-> auth disabled on `/mcp` and rely on the
-> obscurity of the random `workers.dev`
-> subdomain — the data is low-stakes ("Vex
-> has 47 gold"). `src/auth.ts` is kept in the
-> tree for a future OAuth pass. If you need
-> real auth, implement the OAuth endpoints
-> the MCP spec describes rather than
-> expecting a bearer field that the UI does
-> not offer.
+Claude's custom connector sends the token:
+add the connector with the **API key**
+sign-in method, paste the token, and choose
+**Authorization: Bearer** under **Send as**.
 
-Rotate by changing the secret and
-redeploying. If the token leaks, the worst
-case is someone reads or corrupts your
+Use a long random token (for example, 32+
+random characters from a password manager).
+Rotate by changing the secret in the
+Cloudflare dashboard, then updating the
+connector's key. If the token leaks, the
+worst case is someone reads or corrupts your
 campaign data, not your account.
+
+Cloudflare's Version URLs (one per uploaded
+version, shown as preview links on PRs) run
+with the same D1 database and secrets.
+`wrangler.toml` sets `preview_urls = false`
+so every deploy turns them off. That only
+takes effect at deploy time, and versions
+from before this check have no auth, so
+also turn Version URLs off in the dashboard
+before the first deploy with this setting.
 
 ## Transport
 
@@ -380,9 +380,9 @@ Deploy flow:
    name and id into `wrangler.toml`, create a
    Worker, and connect the GitHub repo for
    auto-deploy on push to main.
-1. Optionally set the `AUTH_TOKEN` secret in
-   the Cloudflare dashboard (see the
-   connector caveat under Auth).
+1. Set the `AUTH_TOKEN` secret in the
+   Cloudflare dashboard (see Auth). `/mcp`
+   answers 503 until it's set.
 1. Add the Worker's `/mcp` URL as a custom
    MCP connector in Claude's settings.
 
@@ -406,9 +406,10 @@ Once deployed:
 
 1. Open Claude's connector settings → add a
    custom connector → enter the Worker's
-   `/mcp` URL. Skip the OAuth advanced
-   settings unless you have implemented
-   OAuth.
+   `/mcp` URL. For the sign-in method, pick
+   **API key**, paste the `AUTH_TOKEN`
+   value, and send it as **Authorization:
+   Bearer**.
 1. In a new conversation, enable the
    connector, then talk to Claude.
 
