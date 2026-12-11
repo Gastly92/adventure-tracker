@@ -60,11 +60,11 @@ The plan for the app is in
 
 ## MCP server (Worker)
 Use Node.js 22, matching GitHub Actions.
-The `Test` workflow covers the Worker;
-the iOS workflows below cover the app.
-`CI Gate` doesn't include the Worker's
-`test` job, so the `main` ruleset
-requires `test` as well.
+The `MCP Test` workflow covers the
+Worker; the iOS workflows below cover
+the app. `CI Gate` doesn't include its
+`MCP Test` job, so the `main` ruleset
+requires `MCP Test` as well.
 Worker-only PRs still run the iOS jobs:
 the template's change filter skips only
 docs (`*.md`, `docs/`, `site/`).
@@ -78,12 +78,12 @@ npm run check
 npm test
 ```
 
-The `Test` workflow runs on PRs and on
-pushes to `main`. It installs dependencies
-and runs type checking, Biome and Vitest
-on Linux. Read the failing job before
-blaming a change. Say which checks ran
-and which didn't.
+The `MCP Test` workflow runs on PRs and
+on pushes to `main`. It installs
+dependencies and runs type checking,
+Biome and Vitest on Linux. Read the
+failing job before blaming a change. Say
+which checks ran and which didn't.
 
 `npm run check` runs Biome on `src` and
 `test`. Run `npm run format` to fix
@@ -167,11 +167,11 @@ live campaign state, or connector URLs.
   macOS jobs. `CI Gate` is the iOS
   pass/fail check, not the whole PR's: it
   needs only the iOS jobs. The Worker's
-  `test` job (`test.yml`) is separate. The
-  repo's `main` ruleset requires `CI
-  Gate`, `Snapshots` (a recording's hold,
-  see below; `docs/NEW-APP.md`) and
-  `test`, so keep all three names.
+  `MCP Test` job (`test.yml`) is separate.
+  The repo's `main` ruleset requires
+  `CI Gate`, `Snapshots` (a recording's
+  hold, see below; `docs/NEW-APP.md`) and
+  `MCP Test`, so keep all three names.
   `ios-build.yml` runs the shared jobs by
   calling `app-ci.yml` (as job `Checks`,
   e.g. `Checks / Build & Test`)
