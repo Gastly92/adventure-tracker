@@ -176,34 +176,29 @@ live campaign state, or connector URLs.
   own jobs there and lists them in the
   gate's `needs`.
 - Tests: `AdventureTrackerTests/` (unit tests
-  for
-  logic in `AdventureTracker/Models/`) and
-  `AdventureTrackerUITests/` (XCTest UI tests
-  that
-  launch the app and check the screen).
-  Both run in the scheme's test action.
+  for logic in `AdventureTracker/Models/`)
+  and `AdventureTrackerUITests/` (XCTest UI
+  tests that launch the app and check the
+  screen). Both run in the scheme's test
+  action.
 - Screens: every full screen is a view in
   `AdventureTracker/Views/Screens/` (one per
-  file;
-  pieces of screens go in
+  file; pieces of screens go in
   `Views/Components/`). Each screen and
   screen state has a case in `ScreenID`
   (`AdventureTracker/Support/`, also compiled
-  into
-  the UI tests) and is shown by
+  into the UI tests) and is shown by
   `AdventureTracker/Views/ScreenHost.swift`,
-  which
-  UI tests open directly with
-  `-showScreen <id>`. CI's `Screen list`
-  job fails if a screen in
-  `Views/Screens/` isn't in `ScreenHost`.
-  The Coverage job's `Screen list gate`
-  (`unpictured.sh`) fails on view code no
-  ScreenID draws (from the localization
-  shard's coverage), so every state gets a
-  snapshot. Lines that are never drawn
-  (what a tap does, a sheet's contents) go
-  in `.github/unpictured.txt` with why.
+  which UI tests open directly with
+  `-showScreen <id>`. CI's `Screen list` job
+  fails if a screen in `Views/Screens/` isn't
+  in `ScreenHost`. The Coverage job's `Screen
+  list gate` (`unpictured.sh`) fails on view
+  code no ScreenID draws (from the
+  localization shard's coverage), so every
+  state gets a snapshot. Lines that are never
+  drawn (what a tap does, a sheet's contents)
+  go in `.github/unpictured.txt` with why.
 - Accessibility: use system colors and
   text styles (or `@ScaledMetric` for big
   custom sizes) so text scales and both
@@ -226,11 +221,10 @@ live campaign state, or connector URLs.
     sentences (no gluing words together).
     A SwiftLint rule flags plain sentences
     there.
-  - Words that change with a number ("1
-    day" / "2 days") get plural forms in
+  - Words that change with a number ("1 day"
+    / "2 days") get plural forms in
     `AdventureTracker/Localizable.xcstrings`;
-    edit
-    its JSON by hand (no Xcode here).
+    edit its JSON by hand (no Xcode here).
   - CI's `String catalog` job
     (`check-strings.py`) fails on catalog
     keys no Swift string uses any more
@@ -408,25 +402,23 @@ live campaign state, or connector URLs.
 - Snapshot tests take a picture of every
   `ScreenID` with `Looks.check` in light,
   dark and large text (on a screen three
-  phones tall, so long screens show in
-  full), on a fixed day (`\.now`; views
-  read "today" from it, not `Date()`).
-  Images live in
+  phones tall, so long screens show in full),
+  on a fixed day (`\.now`; views read "today"
+  from it, not `Date()`). Images live in
   `AdventureTrackerTests/__Snapshots__/`. CI
-  records
-  missing ones and commits them to the PR
-  branch (pull before pushing again),
-  pushing with the snapshot app's token so
-  CI runs on the new commit
-  (`docs/SNAPSHOT-APP.md`). Without the
-  app's secrets (e.g. Dependabot PRs) it
-  pushes with CI's own token and starts
-  the run itself; GitHub then also holds a
-  duplicate behind "Approve and run"
-  (`action_required` in `actions_list`),
-  which needs no approval. Look at the
-  images, then push the next real change.
-  Deleting images re-records them too.
+  records missing ones and commits them to
+  the PR branch (pull before pushing again),
+  pushing with the snapshot app's token so CI
+  runs on the new commit
+  (`docs/SNAPSHOT-APP.md`). Without the app's
+  secrets (e.g. Dependabot PRs) it pushes
+  with CI's own token and starts the run
+  itself; GitHub then also holds a duplicate
+  behind "Approve and run" (`action_required`
+  in `actions_list`), which needs no
+  approval. Look at the images, then push the
+  next real change. Deleting images
+  re-records them too.
   After an intended visual change, add
   the `record-snapshots` label to the PR
   to record all of them again; a failed
@@ -585,9 +577,8 @@ live campaign state, or connector URLs.
   `project.yml` by XcodeGen. Never add a
   `.xcodeproj`; put new source files under
   `AdventureTracker/` (picked up
-  automatically) and
-  build settings in `project.yml`.
-  Info.plist is generated from
+  automatically) and build settings in
+  `project.yml`. Info.plist is generated from
   `INFOPLIST_KEY_*` settings there. Add
   permission strings the same way.
 - After pushing, check CI with the GitHub
@@ -662,11 +653,10 @@ live campaign state, or connector URLs.
   building it: `docs/ICLOUD.md`.
 - Keep the privacy manifest
   (`AdventureTracker/PrivacyInfo.xcprivacy`)
-  and
-  the privacy page (`site/privacy.html`)
-  true to what the app does: update both
-  when adding tracking, collected data, or
-  APIs Apple requires a reason for (e.g.
+  and the privacy page (`site/privacy.html`)
+  true to what the app does: update both when
+  adding tracking, collected data, or APIs
+  Apple requires a reason for (e.g.
   `UserDefaults` / `@AppStorage`: reason
   `CA92.1`). `PrivacyInfoTests` checks the
   manifest.
