@@ -62,6 +62,9 @@ The plan for the app is in
 Use Node.js 22, matching GitHub Actions.
 The `Test` workflow covers the Worker;
 the iOS workflows below cover the app.
+`CI Gate` doesn't include the Worker's
+`test` job, so the `main` ruleset
+requires `test` as well.
 Worker-only PRs still run the iOS jobs:
 the template's change filter skips only
 docs (`*.md`, `docs/`, `site/`).
@@ -161,12 +164,14 @@ live campaign state, or connector URLs.
   shows how long building and each shard
   took. Docs-only
   PRs (`*.md`, `docs/`, `site/`) skip the
-  macOS jobs. `CI Gate` is the single
-  pass/fail check for a PR; the repo's
-  `main` ruleset requires it and
-  `Snapshots` (a recording's hold, see
-  below; `docs/NEW-APP.md`), so keep
-  both names.
+  macOS jobs. `CI Gate` is the iOS
+  pass/fail check, not the whole PR's: it
+  needs only the iOS jobs. The Worker's
+  `test` job (`test.yml`) is separate. The
+  repo's `main` ruleset requires `CI
+  Gate`, `Snapshots` (a recording's hold,
+  see below; `docs/NEW-APP.md`) and
+  `test`, so keep all three names.
   `ios-build.yml` runs the shared jobs by
   calling `app-ci.yml` (as job `Checks`,
   e.g. `Checks / Build & Test`)
