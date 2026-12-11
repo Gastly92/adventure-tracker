@@ -1,4 +1,4 @@
-name = "adventure-tracker"
+name = "one-very-last-story"
 main = "src/index.ts"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]
@@ -7,6 +7,9 @@ compatibility_flags = ["nodejs_compat"]
 # dashboard setting.
 preview_urls = false
 
+# The database keeps the project's first
+# name: the Worker finds it by
+# database_id, so the name is a label.
 [[d1_databases]]
 binding = "DB"
 database_name = "adventure-tracker"

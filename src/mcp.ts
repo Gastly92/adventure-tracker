@@ -33,7 +33,7 @@ function err(message: string): { content: [{ type: "text"; text: string }]; isEr
 const campaignParam = z.string().describe("Campaign UUID or exact campaign name.");
 
 export function createMcpServer(env: Env): McpServer {
-  const server = new McpServer({ name: "adventure-tracker", version: "0.1.0" });
+  const server = new McpServer({ name: "one-very-last-story", version: "0.1.0" });
   const storage = new Storage(env.DB);
 
   // ── campaign_create ───────────────────────────────────────────────────────
