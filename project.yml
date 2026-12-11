@@ -79,7 +79,8 @@ targets:
       - AdventureTrackerUITests
       # The app's list of screens, so UI
       # tests loop over every one.
-      - path: AdventureTracker/Support/ScreenID.swift
+      - path: >-
+          AdventureTracker/Support/ScreenID.swift
     dependencies:
       - target: AdventureTracker
     settings:

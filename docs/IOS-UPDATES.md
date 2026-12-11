@@ -1,7 +1,8 @@
 # iOS updates for the snapshots
 
 The snapshots are drawn on one iOS, saved
-in `AdventureTrackerTests/__Snapshots__/iOS.txt`
+in
+`AdventureTrackerTests/__Snapshots__/iOS.txt`
 (see AGENTS.md). When GitHub's runners get
 a newer iOS, CI moves to it in a PR you
 review, never on its own.
