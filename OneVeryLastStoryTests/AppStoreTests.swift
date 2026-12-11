@@ -1,4 +1,4 @@
-@testable import AgentAdventure
+@testable import OneVeryLastStory
 import SwiftUI
 import XCTest
 

@@ -20,7 +20,7 @@ This repo holds two things:
   Read the [README](README.md) for the
   tool contract, project layout, and
   deployment notes.
-- Agent Adventure: a SwiftUI iPhone app,
+- One Very Last Story: a SwiftUI iPhone app,
   set up for developing entirely from an
   iPhone with Claude Code and the GitHub
   app, never a desktop or Mac. Everything
@@ -41,7 +41,7 @@ The plan for the app is in
   For now it is still the template's
   sample; roadmap PR 2 replaces it.
 - Bundle ID
-  `com.gastly92.agentadventure`.
+  `com.gastly92.oneverylaststory`.
 
 ## Pull requests
 - Branch from current `main`. Each agent
@@ -180,20 +180,20 @@ live campaign state, or connector URLs.
   which needs every job: an app adds its
   own jobs there and lists them in the
   gate's `needs`.
-- Tests: `AgentAdventureTests/` (unit tests
-  for logic in `AgentAdventure/Models/`)
-  and `AgentAdventureUITests/` (XCTest UI
+- Tests: `OneVeryLastStoryTests/` (unit tests
+  for logic in `OneVeryLastStory/Models/`)
+  and `OneVeryLastStoryUITests/` (XCTest UI
   tests that launch the app and check the
   screen). Both run in the scheme's test
   action.
 - Screens: every full screen is a view in
-  `AgentAdventure/Views/Screens/` (one per
+  `OneVeryLastStory/Views/Screens/` (one per
   file; pieces of screens go in
   `Views/Components/`). Each screen and
   screen state has a case in `ScreenID`
-  (`AgentAdventure/Support/`, also compiled
+  (`OneVeryLastStory/Support/`, also compiled
   into the UI tests) and is shown by
-  `AgentAdventure/Views/ScreenHost.swift`,
+  `OneVeryLastStory/Views/ScreenHost.swift`,
   which UI tests open directly with
   `-showScreen <id>`. CI's `Screen list` job
   fails if a screen in `Views/Screens/` isn't
@@ -228,7 +228,7 @@ live campaign state, or connector URLs.
     there.
   - Words that change with a number ("1 day"
     / "2 days") get plural forms in
-    `AgentAdventure/Localizable.xcstrings`;
+    `OneVeryLastStory/Localizable.xcstrings`;
     edit its JSON by hand (no Xcode here).
   - CI's `String catalog` job
     (`check-strings.py`) fails on catalog
@@ -410,7 +410,7 @@ live campaign state, or connector URLs.
   phones tall, so long screens show in full),
   on a fixed day (`\.now`; views read "today"
   from it, not `Date()`). Images live in
-  `AgentAdventureTests/__Snapshots__/`. CI
+  `OneVeryLastStoryTests/__Snapshots__/`. CI
   records missing ones and commits them to
   the PR branch (pull before pushing again),
   pushing with the snapshot app's token so CI
@@ -581,7 +581,7 @@ live campaign state, or connector URLs.
 - The Xcode project is generated from
   `project.yml` by XcodeGen. Never add a
   `.xcodeproj`; put new source files under
-  `AgentAdventure/` (picked up
+  `OneVeryLastStory/` (picked up
   automatically) and build settings in
   `project.yml`. Info.plist is generated from
   `INFOPLIST_KEY_*` settings there. Add
@@ -657,7 +657,7 @@ live campaign state, or connector URLs.
   step by step, with what was learned
   building it: `docs/ICLOUD.md`.
 - Keep the privacy manifest
-  (`AgentAdventure/PrivacyInfo.xcprivacy`)
+  (`OneVeryLastStory/PrivacyInfo.xcprivacy`)
   and the privacy page (`site/privacy.html`)
   true to what the app does: update both when
   adding tracking, collected data, or APIs
@@ -680,7 +680,7 @@ live campaign state, or connector URLs.
   and captioned, at the sizes App Store
   Connect takes; the images to upload are
   in
-  `AgentAdventureTests/__Snapshots__/AppStoreTests/`.
+  `OneVeryLastStoryTests/__Snapshots__/AppStoreTests/`.
   Update the shots and captions when a
   pictured screen or a listed feature
   changes.

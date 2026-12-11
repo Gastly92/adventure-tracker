@@ -19,9 +19,9 @@ load one, keep playing.
 
 ## iPhone app
 
-This repo also holds Agent Adventure, a
+This repo also holds One Very Last Story, a
 native iPhone app in progress (`project.yml`,
-`AgentAdventure/`, its tests and
+`OneVeryLastStory/`, its tests and
 `site/`). It comes from the
 [iOS template](https://github.com/Gastly92/ios-template)
 and builds, tests and ships to TestFlight

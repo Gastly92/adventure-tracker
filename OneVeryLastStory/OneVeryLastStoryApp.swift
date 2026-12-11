@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 @main
-struct AgentAdventureApp: App {
+struct OneVeryLastStoryApp: App {
   private let launch: AppLaunch
 
   init() {

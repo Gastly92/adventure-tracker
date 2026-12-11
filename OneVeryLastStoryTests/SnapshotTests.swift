@@ -1,4 +1,4 @@
-@testable import AgentAdventure
+@testable import OneVeryLastStory
 import XCTest
 
 /// A picture of every screen (`ScreenID`) in

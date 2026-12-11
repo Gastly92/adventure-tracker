@@ -1,4 +1,4 @@
-name: AgentAdventure
+name: OneVeryLastStory
 options:
   bundleIdPrefix: com.gastly92
   deploymentTarget:
@@ -22,7 +22,7 @@ settings:
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
     # Translations live in the String
     # Catalog:
-    # AgentAdventure/Localizable.xcstrings
+    # OneVeryLastStory/Localizable.xcstrings
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
 # Test-only libraries, declared in
@@ -32,18 +32,18 @@ packages:
   TestSupport:
     path: Packages/TestSupport
 targets:
-  AgentAdventure:
+  OneVeryLastStory:
     type: application
     platform: iOS
     sources:
-      - AgentAdventure
+      - OneVeryLastStory
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER:
-          com.gastly92.agentadventure
+          com.gastly92.oneverylaststory
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName:
-          Agent Adventure
+          One VLS
         INFOPLIST_KEY_UILaunchScreen_Generation:
           YES
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents:
@@ -58,42 +58,42 @@ targets:
           AppIcon
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
-  AgentAdventureTests:
+  OneVeryLastStoryTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - AgentAdventureTests
+      - OneVeryLastStoryTests
     dependencies:
-      - target: AgentAdventure
+      - target: OneVeryLastStory
       - package: TestSupport
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER:
-          com.gastly92.agentadventure.tests
+          com.gastly92.oneverylaststory.tests
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: "1"
-  AgentAdventureUITests:
+  OneVeryLastStoryUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - AgentAdventureUITests
+      - OneVeryLastStoryUITests
       # The app's list of screens, so UI
       # tests loop over every one.
       - path: >-
-          AgentAdventure/Support/ScreenID.swift
+          OneVeryLastStory/Support/ScreenID.swift
     dependencies:
-      - target: AgentAdventure
+      - target: OneVeryLastStory
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER:
-          com.gastly92.agentadventure.uitests
+          com.gastly92.oneverylaststory.uitests
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: "1"
 schemes:
-  AgentAdventure:
+  OneVeryLastStory:
     build:
       targets:
-        AgentAdventure: all
+        OneVeryLastStory: all
     test:
       gatherCoverageData: true
       # US English and UTC for unit and
@@ -106,7 +106,7 @@ schemes:
       environmentVariables:
         TZ: UTC
       coverageTargets:
-        - AgentAdventure
+        - OneVeryLastStory
       targets:
-        - AgentAdventureTests
-        - AgentAdventureUITests
+        - OneVeryLastStoryTests
+        - OneVeryLastStoryUITests
