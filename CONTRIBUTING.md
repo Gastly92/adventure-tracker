@@ -8,7 +8,11 @@ npm test          # run all tests once
 npm run test:watch  # watch mode
 ```
 
-Tests run inside Cloudflare's Workers runtime via `@cloudflare/vitest-pool-workers`. No wrangler account or D1 database needed — the pool uses Miniflare with a local SQLite instance.
+Tests run inside Cloudflare's Workers runtime
+via `@cloudflare/vitest-pool-workers`. No
+wrangler account or D1 database needed — the
+pool uses Miniflare with a local SQLite
+instance.
 
 ## Type checking
 
@@ -45,7 +49,10 @@ migrations/
 
 ## Deploying
 
-See the Deployment section in README.md. The short version: push to main, Cloudflare's GitHub integration deploys automatically once the repo is wired up in the dashboard.
+See the Deployment section in README.md. The
+short version: push to main, Cloudflare's
+GitHub integration deploys automatically once
+the repo is wired up in the dashboard.
 
 To apply the D1 schema on a new database:
 
