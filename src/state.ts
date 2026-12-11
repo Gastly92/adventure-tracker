@@ -29,7 +29,7 @@ function applyOp(parent: Record<string, unknown>, key: string, op: Op, path: str
     const current = parent[key];
     if (typeof current !== "number") {
       throw new Error(
-        `$inc at ${path}: current value must be a number (got ${current === undefined ? "missing" : typeof current})`
+        `$inc at ${path}: current value must be a number (got ${current === undefined ? "missing" : typeof current})`,
       );
     }
     parent[key] = current + delta;
@@ -76,7 +76,7 @@ function walk(state: Record<string, unknown>, patch: unknown, path: string): voi
         // Key present but not a plain object — descending would silently destroy
         // data. Throw so the patch is rejected and the original is unchanged.
         throw new Error(
-          `Cannot descend into ${keyPath}: expected plain object, got ${Array.isArray(cur) ? "array" : cur === null ? "null" : typeof cur}`
+          `Cannot descend into ${keyPath}: expected plain object, got ${Array.isArray(cur) ? "array" : cur === null ? "null" : typeof cur}`,
         );
       }
       walk(state[key] as Record<string, unknown>, value, keyPath);
