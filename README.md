@@ -312,11 +312,15 @@ connector's key. If the token leaks, the
 worst case is someone reads or corrupts your
 campaign data, not your account.
 
-Cloudflare's preview URLs (one per branch and
-commit) run with the same D1 database and
-secrets. Builds from before this check have
-no auth, so turn preview URLs off for this
-Worker, or delete those old versions.
+Cloudflare's Version URLs (one per uploaded
+version, shown as preview links on PRs) run
+with the same D1 database and secrets.
+`wrangler.toml` sets `preview_urls = false`
+so every deploy turns them off. That only
+takes effect at deploy time, and versions
+from before this check have no auth, so
+also turn Version URLs off in the dashboard
+before the first deploy with this setting.
 
 ## Transport
 
