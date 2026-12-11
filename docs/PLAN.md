@@ -39,14 +39,14 @@ plan is promised.
 Today the repo is a TypeScript MCP server on
 Workers and D1, not an iOS app.
 [README](../README.md) describes a
-single-user deployment with auth disabled on
-the live MCP endpoint. An unguessable URL is
-not an access control; never ship it in a
-build, point TestFlight at it, or put other
+single-user deployment whose live MCP
+endpoint takes one bearer token. One shared
+token is not per-player access control;
+never ship the URL or token in a build,
+point TestFlight at it, or put other
 players' data there. Don't run tests against
-it. Handle securing the personal deployment
-and any old campaign import as separate
-maintainer decisions.
+it. Handle any old campaign import as a
+separate maintainer decision.
 
 **V1 saves and rules run on the iPhone.**
 Store the sheet, inventory, quests, log
@@ -188,17 +188,14 @@ below the 240-second limit for Claude's
 hosted clients. Test consent, revocation and
 isolation with two staging users.
 
-The old README and Worker comment about fixed
-bearer headers are out of date. Claude's API
-key connector option supports sending a game
-service credential as `Authorization: Bearer`
-and offers a custom-header option, subject to
-accepted header names. A fixed credential may
-suit a personal deployment; it does not
-isolate multiple players. Updating the README
-and restoring enforcement of `AUTH_TOKEN` for
-the personal Worker are separate maintainer
-decisions. No live change here.
+Claude's API key connector option supports
+sending a game service credential as
+`Authorization: Bearer` and offers a
+custom-header option, subject to accepted
+header names. The personal Worker now
+requires `AUTH_TOKEN` that way. A fixed
+credential suits a personal deployment; it
+does not isolate multiple players.
 [Connector setup](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) ·
 [Server requirements](https://claude.com/docs/connectors/building)
 

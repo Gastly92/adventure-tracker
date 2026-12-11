@@ -2,6 +2,10 @@ name = "adventure-tracker"
 main = "src/index.ts"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]
+# No Version URLs (<version>-<name>.<subdomain>.workers.dev): they share
+# the live D1 database and secrets. Leaving it unset keeps the
+# dashboard setting.
+preview_urls = false
 
 [[d1_databases]]
 binding = "DB"
