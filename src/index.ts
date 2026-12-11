@@ -1,9 +1,10 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { checkAuth } from "./auth.js";
 import { createMcpServer } from "./mcp.js";
 
-// Auth is intentionally disabled: Claude's custom-connector UI supports OAuth
-// only, not static bearer tokens. Security model is obscurity of the
-// workers.dev URL. src/auth.ts is kept for a future OAuth pass.
+// /mcp requires `Authorization: Bearer <AUTH_TOKEN>`. Claude's custom
+// connector sends it when added with the "API key" sign-in method. Without
+// the secret set, /mcp fails closed rather than serving campaigns openly.
 
 async function handleMcp(request: Request, env: Env): Promise<Response> {
   const server = createMcpServer(env);
@@ -22,6 +23,15 @@ export default {
     }
 
     if (pathname === "/mcp") {
+      if (!env.AUTH_TOKEN) {
+        return new Response("AUTH_TOKEN is not set", { status: 503 });
+      }
+      if (!checkAuth(request, env)) {
+        return new Response("Unauthorized", {
+          status: 401,
+          headers: { "WWW-Authenticate": 'Bearer realm="adventure-tracker"' },
+        });
+      }
       return handleMcp(request, env);
     }
 
