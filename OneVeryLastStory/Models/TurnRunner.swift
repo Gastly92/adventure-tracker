@@ -123,8 +123,8 @@ struct TurnRunner {
   }
 
   /// The turn with `request` rolled (its
-  /// cost staged first), or `nil` if it was
-  /// already rolled.
+  /// cost, if any, staged first), or `nil`
+  /// if it was already rolled.
   private func rolling(
     _ request: Request,
     _ pending: Pending,
@@ -134,12 +134,14 @@ struct TurnRunner {
     guard pending.roll(for: action) == nil
     else { return nil }
     var next = pending
-    if !pending.isStaged(action) {
-      _ = try staged.applying(request.cost)
+    let cost = request.cost
+    if !cost.isEmpty,
+      !pending.isStaged(action) {
+      _ = try staged.applying(cost)
       next.stages.append(
         Stage(
           action: action,
-          effects: request.cost
+          effects: cost
         )
       )
     }

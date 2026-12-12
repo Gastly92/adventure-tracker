@@ -135,6 +135,30 @@ final class TurnRunnerTests: XCTestCase {
     XCTAssertEqual(kit.arrows(game), 4)
   }
 
+  /// A roll with no cost stages nothing, so
+  /// its action's changes still stage.
+  func testFreeRollThenStage() async throws {
+    let game = kit.campaign()
+    let script = ScriptNarrator([
+      .roll(
+        Request(
+          action: "pick",
+          label: "Pick",
+          target: 5
+        )
+      ),
+      .stage(
+        action: "pick",
+        effects: [.gainGold(3)]
+      ),
+      .finish(kit.done),
+    ])
+    try await kit
+      .runner(script, FakeDie([9]))
+      .play("Pick", in: game)
+    XCTAssertEqual(game.save?.gold, 8)
+  }
+
   func testRefusedStage() async {
     let script = ScriptNarrator([
       .stage(

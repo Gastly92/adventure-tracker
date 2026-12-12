@@ -152,15 +152,15 @@ struct TurnKit {
 
   /// Plays `message`, expecting `expected`.
   @MainActor
-  func refuse(
+  func refuse<Expected>(
     _ message: String,
     in campaign: Campaign,
     with narrator: any Narrator,
-    as expected: any Error & Equatable,
+    as expected: Expected,
     die: FakeDie = FakeDie([]),
     file: StaticString = #filePath,
     line: UInt = #line
-  ) async {
+  ) async where Expected: Error & Equatable {
     do {
       try await runner(narrator, die)
         .play(message, in: campaign)
@@ -169,8 +169,8 @@ struct TurnKit {
       )
     } catch {
       XCTAssertEqual(
-        "\(error)",
-        "\(expected)",
+        error as? Expected,
+        expected,
         file: file,
         line: line
       )
