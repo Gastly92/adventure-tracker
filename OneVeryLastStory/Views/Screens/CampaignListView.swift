@@ -1,16 +1,17 @@
 import SwiftData
 import SwiftUI
 
-/// The items, oldest first: + adds one, a
-/// tap opens one, and a long-press offers
-/// Delete. The gear opens Settings.
-struct ItemListView: View {
+/// The adventures, oldest first: + starts
+/// the sample, a tap opens one, and a
+/// long-press offers Delete. The gear opens
+/// Settings.
+struct CampaignListView: View {
   @Environment(\.modelContext)
   private var context
   @Environment(\.now)
   private var now
-  @Query(sort: \Item.created)
-  private var items: [Item]
+  @Query(sort: \Campaign.created)
+  private var campaigns: [Campaign]
 
   let notifier: any Notifier
   let defaults: UserDefaults
@@ -24,38 +25,35 @@ struct ItemListView: View {
   }
 
   var body: some View {
-    List {
-      Section {
-        ForEach(items) { item in
-          row(item)
-        }
-      } footer: {
-        Text(Item.count(items.count))
-      }
+    List(campaigns) { campaign in
+      row(campaign)
     }
     .overlay {
-      if items.isEmpty {
+      if campaigns.isEmpty {
         ContentUnavailableView(
-          "No items yet",
-          systemImage: "tray",
-          description: Text(
-            "Tap + to add one."
-          )
+          "No adventures yet",
+          systemImage: "book.closed",
+          description: Text("""
+            Tap + to start the sample \
+            adventure.
+            """)
         )
       }
     }
-    .navigationTitle("Items")
-    .navigationDestination(for: Item.self) {
-      ItemView(item: $0)
+    .navigationTitle("Adventures")
+    .navigationDestination(
+      for: Campaign.self
+    ) {
+      CampaignView(campaign: $0)
     }
     .toolbar { toolbar }
   }
 
   private func row(
-    _ item: Item
+    _ campaign: Campaign
   ) -> some View {
-    NavigationLink(value: item) {
-      Text(item.title)
+    NavigationLink(value: campaign) {
+      Text(campaign.title)
     }
     .contextMenu {
       Button(
@@ -63,7 +61,7 @@ struct ItemListView: View {
         systemImage: "trash",
         role: .destructive
       ) {
-        context.delete(item)
+        context.delete(campaign)
       }
     }
   }
@@ -84,8 +82,13 @@ struct ItemListView: View {
       }
     }
     ToolbarItem(placement: .primaryAction) {
-      Button("Add", systemImage: "plus") {
-        context.insert(Item.fresh(at: now))
+      Button(
+        "New adventure",
+        systemImage: "plus"
+      ) {
+        context.insert(
+          Campaign.sample(at: now)
+        )
       }
     }
   }

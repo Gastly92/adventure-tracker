@@ -9,11 +9,10 @@ final class StoreTests: XCTestCase {
   private let url = URL.temporaryDirectory
     .appending(path: UUID().uuidString)
 
-  /// A store the first release wrote
-  /// (models frozen in `SchemaV1`) opens in
-  /// this version, through its migrations,
-  /// with nothing lost. Keep this test as
-  /// later versions add schemas.
+  /// A store the first build wrote (models
+  /// frozen in `SchemaV1`) opens in this
+  /// version, through its migrations. Its
+  /// sample items are dropped.
   func testVersion1StoreOpens() throws {
     defer { removeStore() }
     let created = Date(
@@ -41,37 +40,50 @@ final class StoreTests: XCTestCase {
       ModelConfiguration(url: url)
     )
     let all = try store.mainContext.fetch(
-      FetchDescriptor<Item>()
+      FetchDescriptor<Campaign>()
     )
-    XCTAssertEqual(
-      all.map(\.title), ["Groceries"]
-    )
-    XCTAssertEqual(
-      all.first?.created, created
-    )
+    XCTAssertTrue(all.isEmpty)
   }
 
-  /// The plan starts at version 1, with
-  /// nothing to migrate yet.
-  func testPlanStartsAtVersion1() {
-    XCTAssertEqual(
-      SchemaV1.versionIdentifier,
-      Schema.Version(1, 0, 0)
-    )
-    XCTAssertEqual(
-      Migrations.schemas.count, 1
-    )
-    XCTAssertTrue(Migrations.stages.isEmpty)
-  }
-
-  /// The store and SQLite's side files.
-  private func removeStore() {
-    for end in ["", "-shm", "-wal"] {
-      let file = URL(
-        fileURLWithPath: url.path() + end
+  /// A campaign and its save survive closing
+  /// and reopening the store. Keep a test
+  /// like this for each released schema, as
+  /// later versions add schemas.
+  func testVersion2StoreOpens() throws {
+    defer { removeStore() }
+    let config = ModelConfiguration(url: url)
+    let save = Save.start().taking(0) { 3 }
+    try autoreleasepool {
+      let old = try AppStore.open(config)
+      let campaign = Campaign.sample(
+        at: .now
       )
-      try? FileManager.default
-        .removeItem(at: file)
+      campaign.keep(save)
+      old.mainContext.insert(campaign)
+      try old.mainContext.save()
     }
+    let store = try AppStore.open(config)
+    let all = try store.mainContext.fetch(
+      FetchDescriptor<Campaign>()
+    )
+    XCTAssertEqual(all.map(\.save), [save])
+  }
+
+  /// The plan: version 1, then 2.
+  func testPlan() {
+    XCTAssertEqual(
+      SchemaV2.versionIdentifier,
+      Schema.Version(2, 0, 0)
+    )
+    XCTAssertEqual(
+      Migrations.schemas.count, 2
+    )
+    XCTAssertEqual(
+      Migrations.stages.count, 1
+    )
+  }
+
+  private func removeStore() {
+    AppStore.remove(url)
   }
 }

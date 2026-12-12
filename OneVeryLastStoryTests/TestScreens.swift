@@ -22,8 +22,8 @@ enum TestScreens {
   private static var stores: [ModelContainer]
     = []
 
-  /// `screen`, with the sample items where
-  /// it needs them.
+  /// `screen`, with the seeded campaign
+  /// where it needs it.
   static func page(
     _ screen: ScreenID
   ) throws -> some View {
@@ -32,9 +32,12 @@ enum TestScreens {
     )
     stores.append(store)
     if screen.isSeeded {
+      let damaged =
+        screen == .campaignUnreadable
       SeedData.insert(
         into: store.mainContext,
-        now: now
+        now: now,
+        damaged: damaged
       )
     }
     let suite = "snapshot.\(screen.rawValue)"

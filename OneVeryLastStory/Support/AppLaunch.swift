@@ -11,8 +11,14 @@ struct AppLaunch {
   /// every run starts clean.
   static let testSuite = "uiTesting"
 
+  /// A store UI tests can keep across
+  /// launches (`-keepData`).
+  static let testStore = URL
+    .documentsDirectory
+    .appending(path: "uiTesting.store")
+
   let isUITesting: Bool
-  /// The screen to start on: the item list,
+  /// The screen to start on: the campaigns,
   /// or in UI tests the one given with
   /// `-showScreen <id>`.
   let screen: ScreenID
@@ -26,13 +32,13 @@ struct AppLaunch {
   /// Where settings are kept.
   let defaults: UserDefaults
 
-  /// Opens the store, in memory or on disk.
-  typealias Opener = (_ inMemory: Bool)
+  /// Opens the store as configured.
+  typealias Opener = (ModelConfiguration)
     throws -> ModelContainer
 
   init(
     arguments args: [String],
-    open: Opener = AppStore.open(inMemory:)
+    open: Opener = AppStore.open(_:)
   ) {
     let testing = args.contains("-uiTesting")
     isUITesting = testing
@@ -48,7 +54,7 @@ struct AppLaunch {
     let shown = testing
       ? id.flatMap(ScreenID.init(rawValue:))
       : nil
-    screen = shown ?? .items
+    screen = shown ?? .campaigns
     defaults = testing
       ? Self.cleanDefaults() : .standard
     if shown == .storeError {
@@ -58,7 +64,8 @@ struct AppLaunch {
         CocoaError(.fileWriteOutOfSpace)
       )
     } else {
-      store = Result { try open(testing) }
+      let config = Self.configuration(args)
+      store = Result { try open(config) }
     }
     guard testing else {
       return
@@ -71,8 +78,33 @@ struct AppLaunch {
       case .success(let container) = store
     else { return }
     SeedData.insert(
-      into: container.mainContext
+      into: container.mainContext,
+      damaged: screen == .campaignUnreadable
     )
+  }
+
+  /// Where the store is: on disk normally.
+  /// UI tests keep it in memory, or with
+  /// `-keepData` in a file that outlasts a
+  /// relaunch, which `-resetData` deletes
+  /// first.
+  static func configuration(
+    _ args: [String]
+  ) -> ModelConfiguration {
+    guard args.contains("-uiTesting") else {
+      return ModelConfiguration(
+        isStoredInMemoryOnly: false
+      )
+    }
+    guard args.contains("-keepData") else {
+      return ModelConfiguration(
+        isStoredInMemoryOnly: true
+      )
+    }
+    if args.contains("-resetData") {
+      AppStore.remove(testStore)
+    }
+    return ModelConfiguration(url: testStore)
   }
 
   /// UI tests' settings, emptied.
