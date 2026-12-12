@@ -21,6 +21,7 @@ final class FakeStore {
 extension FakeStore: Saving {}
 
 /// Dice with set results, counting rolls.
+@MainActor
 final class FakeDie {
   private var results: [Int]
   private(set) var rolls = 0
