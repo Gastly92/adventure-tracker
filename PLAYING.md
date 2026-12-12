@@ -1,4 +1,4 @@
-# Playing with adventure-tracker
+# Playing with One Very Last Story
 
 This document is addressed to a future Claude
 that has connected to this server and is

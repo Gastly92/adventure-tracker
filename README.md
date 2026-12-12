@@ -1,9 +1,9 @@
-# adventure-tracker
+# One Very Last Story
 
 An MCP server for running solo tabletop
 adventures inside a Claude conversation.
 
-Adventure-tracker holds the durable state of
+The server holds the durable state of
 your game — character sheet, inventory, gold,
 NPCs, quest threads, session log — so Claude
 doesn't have to track it in context and you
@@ -42,7 +42,7 @@ Dice rolls are imagined rather than rolled. A
 new conversation starts with no memory of the
 last one.
 
-Adventure-tracker fixes this by moving state
+The server fixes this by moving state
 and randomness out of the model and into a
 small persistent service Claude can call via
 tools. The model focuses on narration and
@@ -416,16 +416,16 @@ Once deployed:
 **Resuming a campaign**, paste something
 like:
 
-> Use the adventure-tracker MCP server. Load
-> the campaign called `<name>`, then act as
-> my DM and pick up where we left off. Roll
-> real dice with the roll tool and keep my
-> state updated as we play.
+> Use the One Very Last Story MCP server.
+> Load the campaign called `<name>`, then
+> act as my DM and pick up where we left
+> off. Roll real dice with the roll tool and
+> keep my state updated as we play.
 
 **Starting a new campaign**, paste something
 like:
 
-> Use the adventure-tracker MCP server.
+> Use the One Very Last Story MCP server.
 > Create a new campaign for `<character
 > concept and vibe>`. Generate a thorough
 > starting state per the campaign_create tool
@@ -442,7 +442,7 @@ guidance on running a good session, see
 ## Project layout
 
 ```
-adventure-tracker/
+one-very-last-story/
   src/
     index.ts            # Worker entry point, request routing, per-request transport
     mcp.ts              # MCP server, tool definitions (descriptions are runtime UX)

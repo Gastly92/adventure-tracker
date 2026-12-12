@@ -1,4 +1,4 @@
-# Adventure Tracker: iOS release plan
+# One Very Last Story: iOS release plan
 
 Status: proposal for review. See the
 [PR roadmap](ROADMAP.md). This plan does not
@@ -52,7 +52,7 @@ separate maintainer decision.
 Store the sheet, inventory, quests, log
 and dice history together in a versioned
 local store. Add export, import and local
-deletion. No Adventure Tracker account,
+deletion. No One Very Last Story account,
 campaign server or cloud sync is required.
 Live narration still needs internet and
 a provider that supports direct app use.
@@ -163,8 +163,8 @@ Claude.** Once staging MCP is ready, the
 documented setup is to open claude.ai in
 Safari, go to **Customize > Connectors**,
 then choose **Add > Add custom connector**.
-Add our HTTPS MCP URL and sign in to
-Adventure Tracker. Enable the connector in a
+Add our HTTPS MCP URL and sign in to One
+Very Last Story. Enable the connector in a
 Claude chat and play in the Claude iOS app.
 Free accounts get one custom connector.
 Verify setup and play on a real iPhone before
@@ -235,7 +235,7 @@ subscription requests through the Claude
 Agent SDK on Amp's servers. The SDK help
 article explains billing, not which apps are
 permitted. Neither source establishes whether
-Adventure Tracker can use the same flow.
+One Very Last Story can use the same flow.
 Hosting unmodified Claude Code for the player
 is an unproven option, not on the release
 path. Require Anthropic to confirm that exact
@@ -315,8 +315,8 @@ Yes once two Azure apps demonstrate the same
 steps. Start by keeping app-specific Bicep
 and a thin workflow in the app repos. Extract
 a small shared `azure-template` only once
-Less Money and Adventure Tracker (or a second
-Azure app) deploy staging via the same
+Less Money and One Very Last Story (or a
+second Azure app) deploy staging via the same
 pattern. Like iOS-template, pin consumers to
 reviewed releases. Share a callable Linux
 validate/deploy workflow, small optional

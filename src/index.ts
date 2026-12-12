@@ -29,7 +29,7 @@ export default {
       if (!checkAuth(request, env)) {
         return new Response("Unauthorized", {
           status: 401,
-          headers: { "WWW-Authenticate": 'Bearer realm="adventure-tracker"' },
+          headers: { "WWW-Authenticate": 'Bearer realm="one-very-last-story"' },
         });
       }
       return handleMcp(request, env);

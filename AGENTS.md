@@ -14,7 +14,7 @@ It is an identical copy of the master in
 first, then copy it to every repo.
 
 This repo holds two things:
-- The Adventure Tracker MCP server:
+- The One Very Last Story MCP server:
   TypeScript on Cloudflare Workers with
   D1 (`src/`, `test/`, `migrations/`).
   Read the [README](README.md) for the
