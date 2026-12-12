@@ -75,15 +75,18 @@ final class CampaignsTests: XCTestCase {
     XCTAssertTrue(health.appears())
   }
 
-  /// A typed turn plays; a check's roll
+  /// A turn with a check plays; its roll
   /// shows in the dice history, and the
-  /// sample ends.
+  /// sample ends. No typing: a tap on the
+  /// box can be lost when CI's runner
+  /// stalls. Typed turns are unit tested
+  /// (`SampleTests`).
   @MainActor
-  func testTypedTurnRolls() {
+  func testCheckRolls() {
     let app = App.start(screen: .campaign)
     let field = app.textFields["turnField"]
-    field.tap()
-    field.typeText("I draw my dagger\n")
+    app.button("Draw your dagger").tap()
+    app.button("Send").tap()
     // The story ends, so the box goes.
     XCTAssertTrue(field.disappears())
     app.button("Dice").tap()
