@@ -48,18 +48,15 @@ struct CampaignView: View {
     _ save: Save
   ) -> some View {
     List {
-      Section("Story") {
+      Section {
         ForEach(save.story) { line($0) }
+      } header: {
+        Text("Story")
+      } footer: {
+        Text(save.footer)
       }
       if save.pending == nil, !save.isOver {
         ideas(save)
-      }
-      Section {
-        if failed {
-          problem
-        }
-      } footer: {
-        Text(save.footer)
       }
     }
     .defaultScrollAnchor(.bottom)
@@ -100,16 +97,21 @@ struct CampaignView: View {
     .disabled(busy)
   }
 
-  /// Pinned under the story: the text box,
+  /// Pinned under the story: a problem, if
+  /// the last try failed, then the text box
   /// or what to do with an unfinished turn.
-  @ViewBuilder
   private func bar(
     _ save: Save
   ) -> some View {
-    if let pending = save.pending {
-      unfinished(pending)
-    } else if !save.isOver {
-      input(save)
+    VStack(spacing: 0) {
+      if failed {
+        problem
+      }
+      if let pending = save.pending {
+        unfinished(pending)
+      } else if !save.isOver {
+        input(save)
+      }
     }
   }
 
@@ -175,6 +177,10 @@ struct CampaignView: View {
       systemImage: "exclamationmark.triangle"
     )
     .foregroundStyle(.red)
+    .wrapsText()
+    .padding([.horizontal, .top])
+    .fullWidth(.leading)
+    .background(.bar)
   }
 
   /// A save this version can't read: kept
