@@ -85,7 +85,13 @@ final class CampaignsTests: XCTestCase {
   func testCheckRolls() {
     let app = App.start(screen: .campaign)
     let field = app.textFields["turnField"]
-    app.button("Draw your dagger").tap()
+    // The story is long: scroll its ideas
+    // out from under the text box first.
+    app.swipeUp()
+    let idea = "Draw your dagger"
+    app.button(idea).tap()
+    let typed = field.value as? String
+    XCTAssertEqual(typed, idea)
     app.button("Send").tap()
     // The story ends, so the box goes.
     XCTAssertTrue(field.disappears())
