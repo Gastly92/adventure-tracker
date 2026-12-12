@@ -16,12 +16,34 @@ CampaignListView.swift
   context.insert(
   Campaign.sample(at: now)
 
-# Taps: a choice plays the turn (UI tests).
+# Taps: sending, finishing or dropping a
+# turn plays it (UI tests).
 CampaignView.swift
-  take(index)
-  private func take(_ index: Int) {
-  failed = !campaign.play(
-  index, saving: context
+  private var runner: TurnRunner {
+  TurnRunner(
+  narrator: SampleNarrator(),
+  store: context
+  private func send() {
+  let message = draft
+  guard campaign.save?.canSend(message)
+  == true else { return }
+  run {
+  try await runner.play(
+  message, in: campaign
+  draft = ""
+  private func resume() {
+  run { try await runner.resume(campaign) }
+  private func discard() {
+  run { try runner.discard(campaign) }
+  private func run(
+  busy = true
+  Task {
+  do {
+  try await work()
+  failed = false
+  } catch {
+  failed = true
+  busy = false
 
 # Changes: the switch and the time picker
 # schedule the reminder.

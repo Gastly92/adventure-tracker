@@ -1,24 +1,35 @@
 import SwiftData
 import SwiftUI
 
-/// One adventure: the story so far, then
-/// what the player can do. Each choice is
-/// saved at once; if saving fails, nothing
-/// changes and a message says so. A save
-/// that can't be read shows an error and
-/// is left alone.
+/// One adventure: the story so far, then the
+/// player's turn, typed or picked from the
+/// suggestions (as many as Settings asks
+/// for). Each step of a turn is saved as it
+/// happens; an unfinished turn can be
+/// finished, or dropped if nothing was
+/// rolled. A save that can't be read shows
+/// an error and is left alone.
 struct CampaignView: View {
   @Environment(\.modelContext)
   private var context
+  @AppStorage private var count: Int
+  @State private var draft = ""
+  @State private var busy = false
   @State private var failed: Bool
 
   let campaign: Campaign
 
   init(
     campaign: Campaign,
+    defaults: UserDefaults,
     failed: Bool = false
   ) {
     self.campaign = campaign
+    _count = AppStorage(
+      wrappedValue: Suggestions.standard,
+      Suggestions.key,
+      store: defaults
+    )
     _failed = State(initialValue: failed)
   }
 
@@ -40,28 +51,130 @@ struct CampaignView: View {
       Section("Story") {
         ForEach(save.story) { line($0) }
       }
+      if save.pending == nil, !save.isOver {
+        ideas(save)
+      }
       Section {
-        choices(save.choices)
         if failed {
-          Label(
-            """
-            Couldn’t save that turn. \
-            Nothing changed, so try again.
-            """,
-            systemImage:
-              "exclamationmark.triangle"
-          )
-          .foregroundStyle(.red)
-        }
-      } header: {
-        if !save.isOver {
-          Text("What do you do?")
+          problem
         }
       } footer: {
         Text(save.footer)
       }
     }
+    .defaultScrollAnchor(.bottom)
+    .safeAreaInset(edge: .bottom) {
+      bar(save)
+    }
     .toolbar { toolbar(save) }
+  }
+
+  private func line(
+    _ line: Line
+  ) -> some View {
+    let kind = line.kind
+    let small = kind == .detail
+    return Text(line.text)
+      .font(small ? .footnote : .body)
+      .italic(kind == .player)
+      .foregroundStyle(
+        kind == .narration
+          ? .primary : .secondary
+      )
+  }
+
+  /// The suggestions: a tap fills the box.
+  private func ideas(
+    _ save: Save
+  ) -> some View {
+    Section("What do you do?") {
+      ForEach(
+        Suggestions.shown(
+          save.suggestions, count: count
+        ),
+        id: \.self
+      ) { idea in
+        Button(idea) { draft = idea }
+      }
+    }
+    .disabled(busy)
+  }
+
+  /// Pinned under the story: the text box,
+  /// or what to do with an unfinished turn.
+  @ViewBuilder
+  private func bar(
+    _ save: Save
+  ) -> some View {
+    if let pending = save.pending {
+      unfinished(pending)
+    } else if !save.isOver {
+      input(save)
+    }
+  }
+
+  private func input(
+    _ save: Save
+  ) -> some View {
+    HStack {
+      TextField(
+        "Type your turn", text: $draft
+      )
+        .textFieldStyle(.roundedBorder)
+        .testID("turnField")
+        .onSubmit(send)
+      Button(
+        "Send",
+        systemImage: "arrow.up.circle.fill",
+        action: send
+      )
+      .labelStyle(.iconOnly)
+      .font(.title2)
+      .disabled(!save.canSend(draft))
+    }
+    .padding()
+    .background(.bar)
+    .disabled(busy)
+  }
+
+  private func unfinished(
+    _ pending: Pending
+  ) -> some View {
+    VStack(spacing: 12) {
+      Text("""
+        Your last turn didn’t finish. \
+        Finish it to carry on.
+        """)
+        .wrapsText()
+      HStack {
+        Button("Finish turn", action: resume)
+          .buttonStyle(.borderedProminent)
+        if pending.rolls.isEmpty {
+          Button(
+            "Discard turn",
+            role: .destructive,
+            action: discard
+          )
+          .buttonStyle(.bordered)
+        }
+      }
+    }
+    .padding()
+    .fullWidth()
+    .background(.bar)
+    .disabled(busy)
+  }
+
+  private var problem: some View {
+    Label(
+      """
+      Couldn’t finish that turn. It’s kept \
+      up to its last saved step, so try \
+      again.
+      """,
+      systemImage: "exclamationmark.triangle"
+    )
+    .foregroundStyle(.red)
   }
 
   /// A save this version can't read: kept
@@ -80,28 +193,6 @@ struct CampaignView: View {
         it was, so update the app and try \
         again.
         """)
-    }
-  }
-
-  private func line(
-    _ line: Line
-  ) -> some View {
-    Text(line.text)
-      .italic(line.isChoice)
-      .foregroundStyle(
-        line.isChoice ? .secondary : .primary
-      )
-  }
-
-  private func choices(
-    _ labels: [String]
-  ) -> some View {
-    ForEach(
-      labels.indices, id: \.self
-    ) { index in
-      Button(labels[index]) {
-        take(index)
-      }
     }
   }
 
@@ -128,9 +219,48 @@ struct CampaignView: View {
     }
   }
 
-  private func take(_ index: Int) {
-    failed = !campaign.play(
-      index, saving: context
+  private var runner: TurnRunner {
+    TurnRunner(
+      narrator: SampleNarrator(),
+      store: context
     )
+  }
+
+  private func send() {
+    let message = draft
+    guard campaign.save?.canSend(message)
+      == true else { return }
+    run {
+      try await runner.play(
+        message, in: campaign
+      )
+      draft = ""
+    }
+  }
+
+  private func resume() {
+    run { try await runner.resume(campaign) }
+  }
+
+  private func discard() {
+    run { try runner.discard(campaign) }
+  }
+
+  /// Runs a turn's work, showing a problem
+  /// if it fails.
+  private func run(
+    _ work: @escaping @MainActor ()
+      async throws -> Void
+  ) {
+    busy = true
+    Task {
+      do {
+        try await work()
+        failed = false
+      } catch {
+        failed = true
+      }
+      busy = false
+    }
   }
 }

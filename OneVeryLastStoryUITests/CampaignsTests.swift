@@ -36,7 +36,10 @@ final class CampaignsTests: XCTestCase {
     )
     app.button("New adventure").tap()
     app.button(title).tap()
+    // A suggestion fills the box; Send plays
+    // it.
     app.button("Climb the stairs").tap()
+    app.button("Send").tap()
     let stranger = text(
       app, containing: "a stranger sits"
     )
@@ -72,16 +75,46 @@ final class CampaignsTests: XCTestCase {
     XCTAssertTrue(health.appears())
   }
 
-  /// A check's roll shows in the dice
-  /// history, and the sample ends.
+  /// A typed turn plays; a check's roll
+  /// shows in the dice history, and the
+  /// sample ends.
   @MainActor
-  func testRollShowsInDice() {
+  func testTypedTurnRolls() {
     let app = App.start(screen: .campaign)
-    app.button("Draw your dagger").tap()
-    let end = text(
-      app, containing: "The sample ends"
+    let field = app.textFields["turnField"]
+    field.tap()
+    field.typeText("I draw my dagger\n")
+    // The story ends, so the box goes.
+    XCTAssertTrue(field.disappears())
+    app.button("Dice").tap()
+    let count = app.text("2 rolls")
+    XCTAssertTrue(count.appears())
+  }
+
+  /// An unfinished turn with no roll yet
+  /// can be dropped.
+  @MainActor
+  func testDiscardsUnfinishedTurn() {
+    let app = App.start(
+      screen: .campaignPending
     )
-    XCTAssertTrue(end.appears())
+    app.button("Discard turn").tap()
+    let field = app.textFields["turnField"]
+    XCTAssertTrue(field.appears())
+    XCTAssertFalse(
+      app.button("Finish turn").exists
+    )
+  }
+
+  /// An unfinished turn plays to its end.
+  @MainActor
+  func testFinishesUnfinishedTurn() {
+    let app = App.start(
+      screen: .campaignPending
+    )
+    let finish = app.button("Finish turn")
+    finish.tap()
+    XCTAssertTrue(finish.disappears())
     app.button("Dice").tap()
     let count = app.text("2 rolls")
     XCTAssertTrue(count.appears())
