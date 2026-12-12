@@ -27,7 +27,7 @@ struct Reminder: Equatable {
           localized: "Daily reminder"
         ),
         body: String(localized: """
-          Time to check your items.
+          Time for one very last story.
           """),
         hour: minutes / 60,
         minute: minutes % 60

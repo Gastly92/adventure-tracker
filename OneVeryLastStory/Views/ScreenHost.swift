@@ -28,16 +28,33 @@ struct ScreenHost: View {
 
   var body: some View {
     switch screen {
-    case .items, .itemsEmpty:
+    case .campaigns, .campaignsEmpty:
       NavigationStack {
-        ItemListView(
+        CampaignListView(
           notifier: notifier,
           defaults: defaults
         )
       }
-    case .item:
+    case .campaign, .campaignFailed:
       NavigationStack {
-        FirstItem()
+        FirstCampaign {
+          CampaignView(
+            campaign: $0,
+            failed: screen == .campaignFailed
+          )
+        }
+      }
+    case .character:
+      NavigationStack {
+        FirstCampaign {
+          CharacterView(save: $0.save)
+        }
+      }
+    case .dice:
+      NavigationStack {
+        FirstCampaign {
+          DiceView(save: $0.save)
+        }
       }
     case .settings, .settingsOn:
       NavigationStack {
@@ -52,14 +69,23 @@ struct ScreenHost: View {
   }
 }
 
-/// The first sample item's screen.
-private struct FirstItem: View {
-  @Query(sort: \Item.created)
-  private var items: [Item]
+/// A screen of the seeded campaign.
+private struct FirstCampaign<Page: View>:
+  View {
+  @Query(sort: \Campaign.created)
+  private var campaigns: [Campaign]
+
+  let page: (Campaign) -> Page
+
+  init(
+    page: @escaping (Campaign) -> Page
+  ) {
+    self.page = page
+  }
 
   var body: some View {
-    ForEach(items.prefix(1)) {
-      ItemView(item: $0)
+    ForEach(campaigns.prefix(1)) {
+      page($0)
     }
   }
 }

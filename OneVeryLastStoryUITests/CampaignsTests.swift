@@ -1,0 +1,114 @@
+import XCTest
+
+final class CampaignsTests: XCTestCase {
+  private let title = "The Watchtower"
+
+  /// The list, with the seeded campaign.
+  @MainActor
+  private func list() -> App {
+    App.start(screen: .campaigns)
+  }
+
+  /// Static text containing `words`.
+  @MainActor
+  private func text(
+    _ app: App,
+    containing words: String
+  ) -> XCUIElement {
+    let has = NSPredicate(
+      format: "label CONTAINS %@", words
+    )
+    return app.staticTexts
+      .matching(has).firstMatch
+  }
+
+  /// Starts the sample, plays a turn, then
+  /// quits and reopens to the same story and
+  /// character sheet. The store is kept on
+  /// disk across the launches.
+  @MainActor
+  func testPlaysAndResumes() {
+    continueAfterFailure = false
+    let keep = ["-keepData"]
+    var app = App.start(
+      screen: .campaignsEmpty,
+      arguments: keep + ["-resetData"]
+    )
+    app.button("New adventure").tap()
+    app.button(title).tap()
+    app.button("Climb the stairs").tap()
+    let stranger = text(
+      app, containing: "a stranger sits"
+    )
+    XCTAssertTrue(stranger.appears())
+
+    app = App.start(
+      screen: .campaignsEmpty,
+      arguments: keep
+    )
+    app.button(title).tap()
+    let resumed = text(
+      app, containing: "a stranger sits"
+    )
+    XCTAssertTrue(resumed.appears())
+    XCTAssertTrue(
+      app.text("Climb the stairs").exists
+    )
+    XCTAssertFalse(
+      app.button("Climb the stairs").exists
+    )
+    app.button("Character").tap()
+    let health = app.text("10 of 10")
+    XCTAssertTrue(health.appears())
+  }
+
+  /// A check's roll shows in the dice
+  /// history, and the sample ends.
+  @MainActor
+  func testRollShowsInDice() {
+    let app = App.start(screen: .campaign)
+    app.button("Draw your dagger").tap()
+    let end = text(
+      app, containing: "The sample ends"
+    )
+    XCTAssertTrue(end.appears())
+    app.button("Dice").tap()
+    let count = app.text("2 rolls")
+    XCTAssertTrue(count.appears())
+  }
+
+  @MainActor
+  func testOpensSettings() {
+    let app = App.start(seeded: true)
+    app.button("Settings").tap()
+    let bar = app.bar("Settings")
+    XCTAssertTrue(bar.appears())
+  }
+
+  @MainActor
+  func testLongPressDeletes() {
+    let app = list()
+    let row = app.button(title)
+    app.menuItem(
+      "Delete",
+      on: row,
+      ifTapped: app.pushed(title)
+    )
+    .tap()
+    XCTAssertTrue(row.disappears())
+  }
+
+  /// Taps first on purpose, so the path for
+  /// a long-press read as a tap (see
+  /// `menuItem`) runs every time.
+  @MainActor
+  func testLongPressAfterATap() {
+    let app = list()
+    let item = app.menuItem(
+      "Delete",
+      on: app.button(title),
+      ifTapped: app.pushed(title)
+    ) { $0.tap() }
+    XCTAssertTrue(item.exists)
+  }
+}

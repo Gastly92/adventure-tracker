@@ -38,8 +38,9 @@ The plan for the app is in
   inventory ledger live on the phone
   (see
   [docs/INVENTORY.md](docs/INVENTORY.md)).
-  For now it is still the template's
-  sample; roadmap PR 2 replaces it.
+  For now it plays a scripted sample
+  (`Models/Sample.swift`) in place of the
+  AI (roadmap PR 2).
 - Bundle ID
   `com.gastly92.oneverylaststory`.
 
@@ -541,10 +542,10 @@ live campaign state, or connector URLs.
   restructure the code or ask the user.
 - Saved data (SwiftData) must never be
   lost. The models are in
-  `Models/Schema.swift` (`SchemaV1`, used
-  through aliases such as `Item`), frozen
-  from the first release on: never edit a
-  released schema. To change a stored
+  `Models/Schema.swift` (`SchemaV2`, used
+  through aliases such as `Campaign`),
+  frozen from the first release on: never
+  edit a released schema. To change a stored
   model, follow the steps in that file: a
   new schema version, a migration stage,
   and a test that the previous version's

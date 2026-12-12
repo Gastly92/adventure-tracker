@@ -3,11 +3,12 @@ import Foundation
 /// What each screen state needs before it's
 /// shown, for UI and snapshot tests.
 extension ScreenID {
-  /// Screens shown with the sample items;
-  /// the rest show an empty app.
+  /// Screens shown with the seeded
+  /// campaign; the rest show an empty app.
   var isSeeded: Bool {
     switch self {
-    case .items, .item:
+    case .campaigns, .campaign,
+      .campaignFailed, .character, .dice:
       true
     default:
       false

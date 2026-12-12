@@ -19,7 +19,7 @@ final class AppLaunchTests: XCTestCase {
   func testNormalLaunch() {
     let normal = launch([])
     XCTAssertFalse(normal.isUITesting)
-    XCTAssertEqual(normal.screen, .items)
+    XCTAssertEqual(normal.screen, .campaigns)
     XCTAssertTrue(
       normal.notifier is PhoneNotifier
     )
@@ -46,19 +46,52 @@ final class AppLaunchTests: XCTestCase {
     let unknown = launch([
       "-uiTesting", "-showScreen", "nope",
     ])
-    XCTAssertEqual(unknown.screen, .items)
+    XCTAssertEqual(
+      unknown.screen, .campaigns
+    )
   }
 
-  func testSeededScreensGetItems()
+  func testSeededScreensGetACampaign()
     throws {
     let seeded = launch([
-      "-uiTesting", "-showScreen", "item",
+      "-uiTesting", "-showScreen", "dice",
     ])
     let container = try seeded.store.get()
-    let items = try container.mainContext
-      .fetch(FetchDescriptor<Item>())
+    let all = try container.mainContext
+      .fetch(FetchDescriptor<Campaign>())
     XCTAssertEqual(
-      items.count, SeedData.titles.count
+      all.first?.save.turns.first?.roll,
+      SeedData.roll
+    )
+    XCTAssertEqual(all.count, 1)
+  }
+
+  func testWhereTheStoreIs() throws {
+    let normal = AppLaunch.configuration([])
+    XCTAssertFalse(
+      normal.isStoredInMemoryOnly
+    )
+    let testing = AppLaunch.configuration([
+      "-uiTesting",
+    ])
+    XCTAssertTrue(
+      testing.isStoredInMemoryOnly
+    )
+    let kept = AppLaunch.configuration([
+      "-uiTesting", "-keepData",
+    ])
+    let file = AppLaunch.testStore
+    XCTAssertEqual(kept.url, file)
+    try Data().write(to: file)
+    _ = AppLaunch.configuration([
+      "-uiTesting",
+      "-keepData",
+      "-resetData",
+    ])
+    XCTAssertFalse(
+      FileManager.default.fileExists(
+        atPath: file.path()
+      )
     )
   }
 

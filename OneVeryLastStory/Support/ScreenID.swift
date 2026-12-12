@@ -13,7 +13,9 @@
 /// fails if a view in `Views/Screens/` isn't
 /// shown there.
 enum ScreenID: String, CaseIterable {
-  case items, itemsEmpty, item
+  case campaigns, campaignsEmpty
+  case campaign, campaignFailed
+  case character, dice
   case settings, settingsOn
   case storeError
 }
