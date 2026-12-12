@@ -35,7 +35,8 @@ struct ScreenHost: View {
           defaults: defaults
         )
       }
-    case .campaign, .campaignFailed:
+    case .campaign, .campaignFailed,
+      .campaignUnreadable:
       NavigationStack {
         FirstCampaign {
           CampaignView(
@@ -47,13 +48,17 @@ struct ScreenHost: View {
     case .character:
       NavigationStack {
         FirstCampaign {
-          CharacterView(save: $0.save)
+          if let save = $0.save {
+            CharacterView(save: save)
+          }
         }
       }
     case .dice:
       NavigationStack {
         FirstCampaign {
-          DiceView(save: $0.save)
+          if let save = $0.save {
+            DiceView(save: save)
+          }
         }
       }
     case .settings, .settingsOn:
@@ -78,6 +83,7 @@ private struct FirstCampaign<Page: View>:
   let page: (Campaign) -> Page
 
   init(
+    @ViewBuilder
     page: @escaping (Campaign) -> Page
   ) {
     self.page = page

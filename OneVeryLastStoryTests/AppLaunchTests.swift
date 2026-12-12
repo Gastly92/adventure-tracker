@@ -60,7 +60,7 @@ final class AppLaunchTests: XCTestCase {
     let all = try container.mainContext
       .fetch(FetchDescriptor<Campaign>())
     XCTAssertEqual(
-      all.first?.save.turns.first?.roll,
+      all.first?.save?.turns.first?.roll,
       SeedData.roll
     )
     XCTAssertEqual(all.count, 1)

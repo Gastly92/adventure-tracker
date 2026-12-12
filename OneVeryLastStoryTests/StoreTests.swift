@@ -58,7 +58,7 @@ final class StoreTests: XCTestCase {
       let campaign = Campaign.sample(
         at: .now
       )
-      campaign.save = save
+      campaign.keep(save)
       old.mainContext.insert(campaign)
       try old.mainContext.save()
     }

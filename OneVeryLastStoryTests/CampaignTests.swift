@@ -27,16 +27,32 @@ final class CampaignTests: XCTestCase {
       campaign.title, "The Watchtower"
     )
     XCTAssertEqual(campaign.created, date)
-    XCTAssertEqual(campaign.save, .start())
+    XCTAssertEqual(
+      campaign.save, Save.start()
+    )
     XCTAssertFalse(campaign.data.isEmpty)
   }
 
-  func testUnreadableSaveStartsOver() {
-    let campaign = Campaign(
-      title: "Old", created: date
+  /// A save that can't be read (damaged, or
+  /// from a newer version) is never
+  /// played: no roll, no write, its bytes
+  /// kept.
+  func testUnreadableSaveIsLeftAlone() {
+    let campaign = Campaign.sample(at: date)
+    campaign.data = SeedData.unreadable
+    XCTAssertNil(campaign.save)
+    let store = FakeStore()
+    let played = campaign.play(
+      0, saving: store
+    ) {
+      XCTFail("Rolled an unreadable save")
+      return 20
+    }
+    XCTAssertFalse(played)
+    XCTAssertEqual(store.saves, 0)
+    XCTAssertEqual(
+      campaign.data, SeedData.unreadable
     )
-    campaign.data = Data("nope".utf8)
-    XCTAssertEqual(campaign.save, .start())
   }
 
   func testPlaySaves() {
@@ -47,7 +63,7 @@ final class CampaignTests: XCTestCase {
     )
     XCTAssertTrue(played)
     XCTAssertEqual(store.saves, 1)
-    XCTAssertEqual(campaign.save.scene, 1)
+    XCTAssertEqual(campaign.save?.scene, 1)
   }
 
   func testFailedSaveChangesNothing() {
@@ -58,6 +74,8 @@ final class CampaignTests: XCTestCase {
       0, saving: store
     ) { 20 }
     XCTAssertFalse(played)
-    XCTAssertEqual(campaign.save, .start())
+    XCTAssertEqual(
+      campaign.save, Save.start()
+    )
   }
 }

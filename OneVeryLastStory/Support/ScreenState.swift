@@ -8,7 +8,8 @@ extension ScreenID {
   var isSeeded: Bool {
     switch self {
     case .campaigns, .campaign,
-      .campaignFailed, .character, .dice:
+      .campaignFailed, .campaignUnreadable,
+      .character, .dice:
       true
     default:
       false

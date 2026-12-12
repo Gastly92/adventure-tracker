@@ -78,7 +78,8 @@ struct AppLaunch {
       case .success(let container) = store
     else { return }
     SeedData.insert(
-      into: container.mainContext
+      into: container.mainContext,
+      damaged: screen == .campaignUnreadable
     )
   }
 

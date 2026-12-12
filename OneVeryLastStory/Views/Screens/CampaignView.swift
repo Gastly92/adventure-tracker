@@ -4,7 +4,9 @@ import SwiftUI
 /// One adventure: the story so far, then
 /// what the player can do. Each choice is
 /// saved at once; if saving fails, nothing
-/// changes and a message says so.
+/// changes and a message says so. A save
+/// that can't be read shows an error and
+/// is left alone.
 struct CampaignView: View {
   @Environment(\.modelContext)
   private var context
@@ -21,7 +23,19 @@ struct CampaignView: View {
   }
 
   var body: some View {
-    let save = campaign.save
+    Group {
+      if let save = campaign.save {
+        playing(save)
+      } else {
+        unreadable
+      }
+    }
+    .navigationTitle(campaign.title)
+  }
+
+  private func playing(
+    _ save: Save
+  ) -> some View {
     List {
       Section("Story") {
         ForEach(save.story) { line($0) }
@@ -47,8 +61,26 @@ struct CampaignView: View {
         Text(save.footer)
       }
     }
-    .navigationTitle(campaign.title)
     .toolbar { toolbar(save) }
+  }
+
+  /// A save this version can't read: kept
+  /// as it is, with nothing to tap.
+  private var unreadable: some View {
+    List {
+      Label(
+        "Can’t open this adventure",
+        systemImage:
+          "exclamationmark.triangle"
+      )
+      .foregroundStyle(.red)
+      Text("""
+        It may be from a newer version of \
+        the app, or damaged. It’s kept as \
+        it was, so update the app and try \
+        again.
+        """)
+    }
   }
 
   private func line(
