@@ -58,7 +58,17 @@ final class CampaignsTests: XCTestCase {
       app.button("Climb the stairs").exists
     )
     app.button("Character").tap()
-    let health = app.text("10 of 10")
+    // A LabeledContent row can read as one
+    // element: "Health", with its value.
+    let shown = "10 of 10"
+    let has = NSPredicate(
+      format: "label CONTAINS %@ OR "
+        + "value == %@",
+      shown,
+      shown
+    )
+    let all = app.descendants(matching: .any)
+    let health = all.matching(has).firstMatch
     XCTAssertTrue(health.appears())
   }
 
