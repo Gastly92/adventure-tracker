@@ -37,6 +37,20 @@ struct TurnRunner {
     UUID().uuidString
   }
 
+  /// Runs `work`, saying whether it failed:
+  /// the screen shows a problem then.
+  static func fails(
+    _ work: @MainActor () async throws
+      -> Void
+  ) async -> Bool {
+    do {
+      try await work()
+      return false
+    } catch {
+      return true
+    }
+  }
+
   /// Starts a turn with what the player
   /// wrote, and plays it.
   func play(

@@ -260,12 +260,7 @@ struct CampaignView: View {
   ) {
     busy = true
     Task {
-      do {
-        try await work()
-        failed = false
-      } catch {
-        failed = true
-      }
+      failed = await TurnRunner.fails(work)
       busy = false
     }
   }

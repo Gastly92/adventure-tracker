@@ -11,7 +11,8 @@
 # own screen), start one, and Delete in the
 # long-press menu.
 CampaignListView.swift
-  CampaignView(campaign: $0)
+  CampaignView(
+  campaign: $0, defaults: defaults
   context.delete(campaign)
   context.insert(
   Campaign.sample(at: now)
@@ -35,14 +36,9 @@ CampaignView.swift
   run { try await runner.resume(campaign) }
   private func discard() {
   run { try runner.discard(campaign) }
-  private func run(
   busy = true
   Task {
-  do {
-  try await work()
-  failed = false
-  } catch {
-  failed = true
+  failed = await TurnRunner.fails(work)
   busy = false
 
 # Changes: the switch and the time picker
