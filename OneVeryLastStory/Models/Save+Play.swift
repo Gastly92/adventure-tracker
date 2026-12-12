@@ -131,22 +131,23 @@ extension Save {
 
   /// Every d20 rolled, newest first.
   var rolls: [Roll] {
-    let all = turns.enumerated()
-    let found = all.compactMap { pos, turn in
+    var found: [Roll] = []
+    for (pos, turn) in turns.enumerated() {
       guard let result = turn.roll,
         let choice = Sample.choice(
           for: turn
         ),
         let check = choice.check
-      else { return nil }
-      return Roll(
+      else { continue }
+      let roll = Roll(
         turn: pos + 1,
         label: choice.label,
         target: check.target,
         result: result
       )
+      found.insert(roll, at: 0)
     }
-    return found.reversed()
+    return found
   }
 
   /// E.g. "8 of 10".
